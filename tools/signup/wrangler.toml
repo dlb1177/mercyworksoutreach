@@ -1,6 +1,6 @@
 # Cloudflare settings for the volunteer sign-up. How to deploy: context.md, section 10.
-# Nothing in this file is secret. The administrator password and the address that is
-# told about new sign-ups are set in Cloudflare as secrets and are never written here.
+# Nothing in this file is secret. The administrator password is set in Cloudflare as a
+# secret and is never written here.
 
 name = "mercy-volunteer-signup"
 main = "src/worker.js"
@@ -30,14 +30,17 @@ SITE = "https://mercyworksoutreach.org"
 ORIGIN = "https://volunteer.mercyworksoutreach.org"
 TIMEZONE = "America/Chicago"
 EMAIL_FROM = "info@mercyworksoutreach.org"
-# "on" sends each volunteer a confirmation and a reminder. That needs Cloudflare's
-# Workers Paid plan, so it stays "off" unless Dylan decides otherwise (context.md, section 10).
-EMAIL_VOLUNTEERS = "off"
+# "on" sends each volunteer a confirmation when they sign up and a reminder the day
+# before. It needs Cloudflare's Workers Paid plan, which Dylan approved on Nov 28, 2026.
+EMAIL_VOLUNTEERS = "on"
+# Told about each sign-up and cancellation. This is the organization's public address,
+# which Cloudflare forwards to the directors, so it is not a secret.
+NOTIFY_TO = "info@mercyworksoutreach.org"
 
-# Email. Leave this commented out until the domain has been set up for Email Sending in
-# the Cloudflare dashboard; with it off, the sign-up works and simply sends no email.
-# [[send_email]]
-# name = "EMAIL"
+# Email, through Cloudflare Email Sending. The domain was set up for it in the dashboard
+# on Nov 28, 2026. Without this the sign-up still works and simply sends no email.
+[[send_email]]
+name = "EMAIL"
 
 [observability]
 enabled = true
