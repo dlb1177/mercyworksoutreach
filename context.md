@@ -20,7 +20,7 @@ Read this before making any change to this repo. It is written so that a session
 |---|---|---|
 | `Books/` | Private accounting records: original bank statements and receipts, donor acknowledgment letters, and the donor record and Zeffy files kept up to Nov 21, 2026 (now an archive; section 6) | The donor-name check only warns. Nothing else needs it: online gifts are entered from Zeffy without it. |
 | `Formation_Docs/` | Unredacted originals of every published document, the ledger spec PDF | Published copies are the only copies you can see. Never try to "restore" redacted text. |
-| `Document_Inbox/` | Where Dylan drops documents to be added | Documents will reach you some other way. See section 9, first item. |
+| `Document_Inbox/` | Where Dylan drops documents to be added | Documents will reach you some other way, usually attached to his message. |
 | `MercyWorksOutreach_BrandKit/` | The brand kit | Its rules are written out in section 3; the logo, icons and fonts are already in the repo. |
 
 **First commands** (all from the repo root; Python 3 standard library only, nothing to install):
@@ -31,7 +31,14 @@ python3 tools/ledger.py summary                                  the books at a 
 ```
 Without `Books/`, `check` also prints one warning that donor names could not be checked against opt-ins. That is expected.
 
-**Where the work is done (since Nov 21, 2026).** Dylan works with a cloud session attached to this repo, which commits and pushes for him. His Mac's copy of the folder, with the private folders above, can be reached from that session only while the Claude desktop app is open on the Mac. Private records stay on the Mac (his decision). The daily Zeffy sync (section 6) is a scheduled task that needs none of them.
+**Where the work is done.** Dylan works in two ways, and either may be the session reading this:
+- **Claude Code on his Mac** (from VS Code or the terminal), in `~/_Projects/mercy`. It sees the private folders above directly. **Pull before you start** (`git pull --ff-only origin main`): the daily Zeffy sync and cloud sessions push to `main` without touching the Mac, so the Mac copy is often behind. It was last brought level on Nov 28, 2026.
+- **A cloud session** attached to the repo on GitHub, which commits and pushes for him. It reaches the Mac folder only while the Claude desktop app is open there.
+GitHub is the working copy of the site (his decision, Nov 23, 2026). Private records stay on the Mac and are not backed up by GitHub.
+
+**Scheduled tasks** in his Claude account (managed at claude.ai, not visible from a local session):
+- **"Mercy Works: daily Zeffy sync"**, 3:56 PM Central every day, in the cloud. It enters new online gifts and pushes to `main` by itself (section 6). Running.
+- **"Mercy Works: IRS 1023-EZ watch"**, 4:47 PM Central, reads the IRS Tax Exempt Organization Search and the IRS processing-date page and reports only when something changes. **Paused** (turned off Nov 24, 2026, after its first run; the organization was not on the IRS search then). It keeps the last IRS date it saw in its own name.
 
 **After every change:** update this file if a fact, rule or status changed; commit with a short, clear message; push to `main`. GitHub Pages deploys by itself (section 7).
 
@@ -365,13 +372,13 @@ Close each month within 15 days of the statement date, even a quiet month; the r
 - By December 31, 2027, then yearly: Minnesota Secretary of State annual renewal.
 - Public support test (one-third of support from the public over five years, each household counted up to 2%): `support` prints it from the private donor record. It reads about 2% while one donor has given everything, which is expected this early.
 
-### Where the books stand (Nov 21, 2026)
+### Where the books stand (Nov 28, 2026)
 - Online gifts are entered by the daily sync, so this snapshot goes out of date; `ledger.py summary` and `zeffy.py status` are always current.
-- **General ledger: 8 rows.** Six opening rows (three paid-directly pairs for the $395.90 of formation fees), the $100.00 opening deposit by check (2026-007), and a $250.00 gift given online (2026-008, method `zeffy`). Received $745.90, spent $395.90, balance $350.00: **cash in the bank $100.00, payout receivable $250.00.** All four receipts are published.
+- **General ledger: 9 rows.** Six opening rows (three paid-directly pairs for the $395.90 of formation fees), the $100.00 opening deposit by check (2026-007), and two gifts given online: $250.00 on Nov 20 (2026-008) and $30.00 on Nov 21 (2026-009, the first gift the daily sync entered by itself). Received $775.90, spent $395.90, balance $380.00: **cash in the bank $100.00, payout receivable $280.00.** All four receipts are published.
 - **No month has been closed.** No bank statement has arrived. When the November statement comes, confirm the posting date of the $100.00 deposit against it (it was made at 4:03 p.m. on Friday, Nov 20) before closing.
-- **Gift log: 4 lines**, $585.00 of goods given Nov 20, 2026, with the redacted invoice. **Stock: 100 Winter Care Kits on hand,** packed on Nov 22, 2026 from everything that was in stock (100 hand sanitizers, 100 emergency blankets, 100 winter sets and 200 hand-warmer 2-packs: one of each in a package, and two of the hand warmers). No loose items are left.
+- **Gift log: 4 lines**, $585.00 of goods given Nov 20, 2026, with the redacted invoice. Packed into **100 Winter Care Kits** on Nov 22, 2026 (100 hand sanitizers, 100 emergency blankets, 100 winter sets and 200 hand-warmer 2-packs: one of each in a kit, and two of the hand warmers). No loose items are left.
 - **First outreach: Nov 27, 2026,** Cedar Riverside / Lake Street (Minneapolis), 10 volunteers, about 100 people served. **All 100 Winter Care Kits were given out** (inventory log S2026-010), so nothing is on hand. Sandwiches, hot chocolate and pastries were also handed out; they were donated on the day, were never inventory, and are only in the distribution log's `items` text. The filled form came from Dylan and is not published.
-- Every gift so far, cash and goods, came from one director.
+- Contributions so far, cash and goods: $1,360.90. Every gift except the $30.00 came from one director.
 
 ---
 
@@ -446,8 +453,10 @@ python3 tools/zeffy.py enter <fingerprint> "<label>"       enter a waiting onlin
 - `Books/zeffy-log.csv` and `Books/donors.csv` on Dylan's Mac are no longer updated. They are an archive of the books up to that day.
 - The three payments already in Zeffy were carried into the public log: the online gift (ledger 2026-008), the cheque (2026-007) and the formation costs entered in kind (2026-001, 2026-003, 2026-005).
 
-### Where Zeffy stands (Nov 21, 2026)
-One online gift ($250.00, Nov 20) is entered and not yet paid out; Zeffy pays out weekly. A test of the scheduled task on Nov 21, 2026 read Zeffy and found nothing new, as expected. **The task has not yet pushed a real gift;** the practice push in every run is what shows it can. The campaign is called "Help Launch Mercy Works Outreach". **No payout has happened yet, so step 2 above has only been tested with made-up data.** Check the first real payout by hand (section 9).
+### Where Zeffy stands (Nov 28, 2026)
+- **Two campaigns,** both on the Support page: "Help Launch Mercy Works Outreach" (goal $2,500) and "Give 1,000 Winter Care Kits" (goal $5,850; renamed Nov 23 from "Give 1,000 Winter Comfort Packages", and its link still ends in `give-1000-winter-comfort-packages`; do not change the link, a printed flyer's QR code points to it).
+- **Two online gifts** ($250.00 Nov 20 and $30.00 Nov 21) are entered and **not yet paid out**; Zeffy pays out weekly. **No payout has happened yet, so step 2 above has only been tested with made-up data.** Check the first real payout by hand (section 9).
+- The sync has pushed a real gift by itself (the $30.00, entered Nov 22 as 2026-009). Its runs since report one expected ATTENTION line: the $585.00 of donated goods Dylan recorded on the kit campaign by hand, "entered in Zeffy by hand, not yet in the ledger". That is right: donated goods are in the Donated Goods log, not the general ledger, and nothing needs doing.
 
 ---
 
@@ -505,7 +514,7 @@ One online gift ($250.00, Nov 20) is entered and not yet paid out; Zeffy pays ou
 
 ### Waiting on something
 - **IRS determination letter** for the 1023-EZ filed Nov 19, 2026.
-- **The $250.00 Zeffy payout,** not yet paid out (Zeffy estimated Nov 23, 2026). It is the first real payout: when it happens, check by hand that the daily run recorded its date in `financials/zeffy-log.csv` (the way Zeffy reports a payout date through the connector had not been seen when the sync was built). Clear it with `payout` when it appears on a bank statement.
+- **The first Zeffy payout ($280.00: the $250.00 and $30.00 online gifts),** not yet paid out as of Nov 28, 2026. It is the first real payout: when it happens, check by hand that the daily run recorded its date in `financials/zeffy-log.csv` (the way Zeffy reports a payout date through the connector had not been seen when the sync was built). Clear it with `payout` when it appears on a bank statement.
 - **The donor record after Nov 21, 2026.** `ledger.py support` (the public support test) and the donor opt-in check still read `Books/donors.csv`, which is no longer updated. When the test or the $250 acknowledgment letters are next needed, take the donors from Zeffy, and rework `support` to do the same.
 - **The November bank statement,** to close the first month.
 - **Bylaws and the conflict-of-interest policy:** drafted, not adopted. When adopted and signed, publish them (the Info page has a Bylaws placeholder) and list the adopting action on the Board Actions page.
