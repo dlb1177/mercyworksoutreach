@@ -178,6 +178,7 @@ test("signing up records the person, the spot and the waiver they accepted", asy
 
   const mine = (await app.get(res.location)).text;
   assert.match(mine, /You’re signed up/);
+  assert.match(mine, /could not email your confirmation/, "email is not set up in this test, and the page says so");
   assert.match(mine, /Saturday, March 9, 2030/);
   assert.match(mine, new RegExp("version " + WAIVER.version));
   const copy = await app.get("/waiver/" + WAIVER.version);
@@ -232,6 +233,38 @@ test("a full spot takes no one else, and the same person cannot take a spot twic
   res = await app.signUp(roomy, { email: "MARIA@example.test" });
   assert.equal(res.status, 422);
   assert.match(res.text, /already signed up for Saturday, March 16, 2030/);
+});
+
+test("several dates are fine, but only one role on any one date", async () => {
+  const app = start();
+  await app.addDate({ slots: "Volunteer | 8\nDriver | 2" });               // slots 1 and 2
+  const other = await app.addDate({ date: "2030-03-16", slots: "Volunteer | 8\nDriver | 2" });   // 3 and 4; returns 4
+  const [vol1, drive1, vol2, drive2] = [1, 2, 3, other];
+
+  // Two roles on one date: stopped on the form, and again if sent anyway.
+  const form = (await app.get(`/signup?slot=${vol1}&slot=${drive1}&slot=${vol2}`)).text;
+  assert.match(form, /only one role on each day\. You chose 2 for Saturday, March 9, 2030 \(Volunteer and Driver\)\. Untick all but one\./);
+  let res = await app.signUp([vol1, drive1, vol2]);
+  assert.equal(res.status, 422);
+  assert.match(res.text, /only one role on each day/);
+  assert.equal(app.rows("SELECT * FROM signups").length, 0, "nothing is saved, not even the date that was fine");
+
+  // One role on each of two dates: fine.
+  res = await app.signUp([vol1, drive2]);
+  assert.equal(res.status, 303, res.text);
+  assert.equal(app.rows("SELECT * FROM signups WHERE status = 'active'").length, 2);
+
+  // Coming back later for a second role on a date already taken: refused, the other date's role named.
+  res = await app.signUp(drive1);
+  assert.equal(res.status, 422);
+  assert.match(res.text, /already signed up for Saturday, March 9, 2030 as Volunteer, and you can sign up for only one role on each day/);
+  assert.equal(app.rows("SELECT * FROM signups WHERE status = 'active'").length, 2);
+
+  // After cancelling the first role, the other one can be taken; someone else is not affected.
+  const mine = app.rows("SELECT g.id, r.token FROM signups g JOIN registrations r ON r.id = g.registration_id WHERE g.slot_id = ?", vol1)[0];
+  await app.post(`/my/${mine.token}/cancel/${mine.id}`, {});
+  assert.equal((await app.signUp(drive1)).status, 303);
+  assert.equal((await app.signUp(drive1, { email: "otto@example.test" })).status, 303);
 });
 
 test("two people sending the form at the same moment cannot both take the last spot", async () => {
@@ -444,6 +477,9 @@ test("email is sent only when it is switched on, and reminders go once", async (
   slot = await on.addDate();
   const res = await on.signUp(slot);
   assert.match(res.location, /&e=1/);
+  const landed = (await on.get(res.location)).text;
+  assert.match(landed, /class="notice" role="status"><p><strong>Check your email, and your spam folder\.<\/strong> We have sent a confirmation to <strong>maria@example\.test<\/strong>/);
+  assert.ok(!(await on.get(res.location.split("?")[0])).text.includes("spam folder"), "only on the confirmation, not every later visit");
   assert.equal(sent.length, 1);
   assert.equal(sent[0].to, "maria@example.test");
   assert.ok(sent[0].text.includes(ORIGIN + res.location.split("?")[0]));

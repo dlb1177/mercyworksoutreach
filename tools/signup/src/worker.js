@@ -139,6 +139,16 @@ async function chosenSlots(db, wall, ids) {
   });
 }
 
+// One role on each date (Dylan, Nov 28, 2026): a person may sign up for as many dates as
+// they like, but for only one kind of spot on any one date. These are the messages for
+// every date on which more than one was chosen.
+function roleClashes(chosen) {
+  const byDate = new Map();
+  for (const c of chosen) byDate.set(c.session.id, [...(byDate.get(c.session.id) || []), c]);
+  return [...byDate.values()].filter((group) => group.length > 1).map((group) =>
+    `You can sign up for only one role on each day. You chose ${group.length} for ${longDate(group[0].session.date)} (${group.map((c) => c.slot.name).join(" and ")}). Untick all but one.`);
+}
+
 const slotIds = (values) => [...new Set(values.map((v) => parseInt(v, 10)).filter((n) => Number.isInteger(n) && n > 0))].slice(0, MAX_SLOTS_PER_FORM);
 
 // ---------- Email (optional; see context.md) ----------
@@ -181,6 +191,7 @@ async function route(request, env, ctx) {
     const open = chosen.filter((c) => c.available);
     if (!open.length) return redirect("/?m=gone");
     const errors = chosen.filter((c) => !c.available).map((c) => `${longDate(c.session.date)} (${c.slot.name}) is no longer open, so it was left off.`);
+    errors.push(...roleClashes(open));
     return page(P.signupPage(env, { chosen: open, errors, formToken: await formToken(db, now) }));
   }
 
@@ -314,11 +325,18 @@ async function signUp(request, env, ctx, now, wall) {
   const accepted = form.get("accept");
   if (!accepted) errors.push("Tick the box to accept the waiver. You cannot sign up without it.");
   else if (accepted !== WAIVER.version) errors.push("The waiver has been updated since this page was opened. Please read it again and tick the box.");
-  if (!errors.length || errors.every((e) => e.includes("no longer open"))) {
+  const clashes = roleClashes(open);
+  errors.push(...clashes);
+  if (!clashes.length && (!errors.length || errors.every((e) => e.includes("no longer open")))) {
     for (const c of open) {
+      // Already on this date, in this role or another one?
       const dup = await db.prepare(
-        "SELECT 1 FROM signups g JOIN registrations r ON r.id = g.registration_id WHERE g.slot_id = ? AND g.status = 'active' AND lower(r.email) = lower(?)").bind(c.slot.id, v.email).first();
-      if (dup) errors.push(`This email address is already signed up for ${longDate(c.session.date)}${c.showSlot ? " (" + c.slot.name + ")" : ""}. Untick that date, or use your private link to see it.`);
+        `SELECT x.id AS slot_id, x.name FROM signups g JOIN registrations r ON r.id = g.registration_id JOIN slots x ON x.id = g.slot_id
+         WHERE x.session_id = ? AND g.status = 'active' AND lower(r.email) = lower(?) ORDER BY (x.id = ?) DESC LIMIT 1`).bind(c.session.id, v.email, c.slot.id).first();
+      if (!dup) continue;
+      errors.push(dup.slot_id === c.slot.id
+        ? `This email address is already signed up for ${longDate(c.session.date)}${c.showSlot ? " (" + c.slot.name + ")" : ""}. Untick that date. To see your dates, go back to the schedule and choose “See or cancel your dates”.`
+        : `This email address is already signed up for ${longDate(c.session.date)} as ${dup.name}, and you can sign up for only one role on each day. Untick that date, or first cancel the other role under “See or cancel your dates” on the schedule.`);
     }
   }
   if (!errors.length && await formTokenProblem(db, form.get("t"), now)) errors.push("This page was open for a long time, or was sent very quickly. Nothing is wrong: please check your details and send it again.");
@@ -349,8 +367,10 @@ async function signUp(request, env, ctx, now, wall) {
       `INSERT INTO signups (registration_id, slot_id, status, created_at)
        SELECT ?1, x.id, 'active', ?2 FROM slots x JOIN sessions s ON s.id = x.session_id
        WHERE x.id = ?3 AND s.status = 'open' AND (s.date > ?4 OR (s.date = ?4 AND s.start_time > ?5))
-         AND (x.capacity = 0 OR (SELECT COUNT(*) FROM signups g WHERE g.slot_id = x.id AND g.status = 'active') < x.capacity)`)
-      .bind(regId, iso, c.slot.id, wall.date, wall.time).run();
+         AND (x.capacity = 0 OR (SELECT COUNT(*) FROM signups g WHERE g.slot_id = x.id AND g.status = 'active') < x.capacity)
+         AND NOT EXISTS (SELECT 1 FROM signups g JOIN registrations r ON r.id = g.registration_id JOIN slots y ON y.id = g.slot_id
+                         WHERE y.session_id = x.session_id AND g.status = 'active' AND lower(r.email) = lower(?6))`)
+      .bind(regId, iso, c.slot.id, wall.date, wall.time, v.email).run();
     if (r.meta.changes) got.push(c);
   }
   if (!got.length) {

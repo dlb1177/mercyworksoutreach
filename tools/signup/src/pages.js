@@ -192,7 +192,9 @@ export function myPage(env, { reg, items, flash, isNew, emailed }) {
   const body = html`      <h1 class="title">${isNew ? "You’re signed up" : "Your sign-up"}</h1>
       ${flash ? notice(flash) : ""}
       <p>${isNew ? "Thank you" : "Hello"}, ${reg.first_name}. ${active.length ? "Here is what you are signed up for." : "You have no dates right now."}</p>
-      <p class="note">To come back later, choose <a href="/mine">See or cancel your dates</a> on the schedule and enter your email address${emailed ? ". We have also emailed you a link to this page" : ""}.</p>
+      ${isNew && emailed ? html`<div class="notice" role="status"><p><strong>Check your email, and your spam folder.</strong> We have sent a confirmation to <strong>${reg.email}</strong> from ${ORG_EMAIL}. If it is not in your inbox within a few minutes, look in your spam or junk folder, and mark it &ldquo;not spam&rdquo; so the reminder the day before reaches you too.</p></div>` : ""}
+      ${isNew && !emailed ? html`<div class="notice" role="status"><p><strong>You are signed up, but we could not email your confirmation.</strong> Nothing more is needed from you. To see your dates again, choose &ldquo;See or cancel your dates&rdquo; on the schedule.</p></div>` : ""}
+      <p class="note">To come back later, choose <a href="/mine">See or cancel your dates</a> on the schedule and enter your email address.</p>
 
       <h2>Your dates</h2>
       ${active.length ? html`<ul class="rows mine">
