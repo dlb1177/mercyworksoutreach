@@ -121,33 +121,35 @@ In priority order, most important first. The site lists them in this order. The 
 ### Pages
 ```
 /index.html                 Home
-/info/index.html            Info: the hub page that links to everything else
+/volunteer/index.html       Volunteer: what an outreach morning is, the sign-up button, the waiver, the form
+/records/index.html         Records: the books and the governing documents (the Finance and Governance lists)
 /contact/index.html         Contact, with contact/map.jpg
 /support/index.html         Support
-/board/index.html           Current Board Leadership           (opened from Info)
-/board-actions/index.html   Board Actions and Meeting Minutes  (opened from Info)
-/tax-documents/index.html   Tax Documents                      (opened from Info)
-/financials/                Financial Ledger and the books     (opened from Info; generated, section 5)
-/inventory/                 Inventory, with the inventory log  (opened from Info; generated, section 5)
-/links/index.html           Only forwards the old /links/ address to /info/
-/documents/index.html       Only forwards the old /documents/ address to /info/
+/board/index.html           Current Board Leadership           (opened from Records)
+/board-actions/index.html   Board Actions and Meeting Minutes  (opened from Records)
+/tax-documents/index.html   Tax Documents                      (opened from Records)
+/financials/                Financial Ledger and the books     (opened from Records; generated, section 5)
+/inventory/                 Inventory, with the inventory log  (opened from Records; generated, section 5)
+/info/index.html, /links/index.html, /documents/index.html   Only forward those old addresses to /records/
 /documents/                 Published PDFs: articles-of-incorporation.pdf, board-actions/, tax/, volunteer/
-/volunteer/waiver/index.html   Volunteer Waiver, in full, with the button to the signable PDF   (opened from Info; generated, section 10)
+/volunteer/waiver/index.html   Volunteer Waiver, in full, with the button to the signable PDF   (opened from Volunteer; generated, section 10)
 /impact/distribution-log.csv   One row per outreach (no page of its own yet; each outreach shows on the Inventory page beside the kits given out)
 /style.css                  The one stylesheet shared by every page
 /logo.svg, /fonts/, favicons, site.webmanifest, open-graph-share-image-1200x630.png
 /tools/                     ledger.py, zeffy.py, their tests and fixtures, mac/ (helper scripts), and signup/ (section 10)
 ```
 The volunteer sign-up itself is not a file in this list: it is served at `volunteer.mercyworksoutreach.org` by the program in `tools/signup/` once that is deployed (section 10).
-**To add a page:** copy an existing one of the same kind (for a list page, `tax-documents/index.html`) and keep its `<head>`, masthead and footer exactly. Every page has the same masthead (logo, tagline, menu) and the same full-width Mist footer with the name, "A Minnesota nonprofit corporation · EIN 43-3046884", the address and the copyright line.
+**To add a page:** copy an existing one of the same kind (for a list page, `tax-documents/index.html`) and keep its `<head>`, masthead and footer exactly. Every page has the same masthead (logo, tagline, menu) and the same full-width Mist footer with the name, "A Minnesota nonprofit corporation · EIN 43-3046884", the address, a link to the Contact page and the copyright line. The menu and footer are written in four places that must be kept the same: the hand-written pages, `tools/ledger.py` (`HEAD` and `FOOT`), `tools/signup/make-waiver.mjs`, and `tools/signup/src/pages.js` (the sign-up, which then has to be deployed).
 
-**Menu on every page:** Home, Info, Contact, Support. "Support" is a solid blue pill to set it apart. The current page's item has `aria-current="page"`; on pages opened from Info, the Info item has `aria-current="true"` (both are underlined). The ledger spec asked for a "Financials" menu item; Dylan chose to reach the ledger from Info instead, so the menu stays at four items. "Info" was called "Links" until Nov 20, 2026.
+**Menu on every page:** Home, Volunteer, Records, Support. "Support" is a solid blue pill to set it apart. The current page's item has `aria-current="page"`; on pages opened from Records the Records item has `aria-current="true"`, and on the waiver page and every page of the sign-up the Volunteer item has it (both kinds are underlined). **Contact is not in the menu: it is a link in the footer of every page.**
+
+**How the menu came to be this (Dylan, Nov 28, 2026).** It was Home, Info, Contact, Support, with everything else on one "Info" page (called "Links" until Nov 20, 2026) in four sections. Once the sign-up existed he found that page cluttered and "Info" a poor word, and asked for a recommendation. He chose this: split Info by what people come to do, **Volunteer** and **Records**; move Contact to the footer so the menu stays at four items and fits a phone on one line; and stop listing things that do not exist yet. The ledger spec had once asked for a "Financials" menu item; the ledger is still reached from Records. The menu's size and spacing are reduced under 480 px and again under 350 px so the four items stay on one line; check both widths if an item is ever renamed.
 
 **Tagline:** "Called to Love. Sent to Serve." under the logo on every page. JM proposed it as a trial, so it may change.
 
 **Which links open in a new tab (Dylan, Nov 19, 2026):** links to documents (PDFs) and to other websites carry `target="_blank" rel="noopener"`. Links to other pages of this site, the menu, the logo and `mailto:` links stay in the same tab.
 
-**Placeholders** are plain text marked "Coming" (`<span class="pending">` with `<span class="meta">Coming</span>`), never dead links. When the thing exists, turn the placeholder into a link.
+**Things that do not exist yet are not listed as rows.** Until Nov 28, 2026 each was a row of plain text marked "Coming", and half the Info page was such rows. Now the Volunteer page and the Records page each end with one small line, "Still to come", naming what is planned. When a thing exists, add its row and take it out of that line. Never a dead link. (The Tax Documents page still has one "Coming" row, Annual Tax Returns; he was not asked about it.)
 
 #### Home
 - Opens with one statement, centered in a Mist panel like the prayer: "Mercy Works Outreach is an independent, volunteer-run ministry rooted in the Catholic faith, serving people experiencing homelessness in the Twin Cities. We provide food, clothing, blankets, and hygiene items, free of charge, to one person at a time."
@@ -157,15 +159,19 @@ The volunteer sign-up itself is not a file in this list: it is served at `volunt
 - "Inspiration" explains the cup (John 19:28, Matthew 25:35), the not-affiliated statement, and the prayer.
 - The city is not repeated under the logo; the address is in the footer. The home page does not show the formation checklist.
 
-#### Info
-No visible page heading (a visually hidden `<h1>`); it opens with the "New and still forming" notice (an inline SVG warning triangle in Mercy Blue, not an emoji). Then four sections, in this order:
-1. **Impact:** Impact Updates and Newsletters, both placeholders, with a note that updates will give basic data on goods delivered and people served.
-2. **Volunteer Resources:** Orientation Video (placeholder); Volunteer Sign-Up and Volunteer Schedule, which link to the organization's own sign-up at `https://volunteer.mercyworksoutreach.org/` (the schedule link goes to its `#upcoming` heading; both open in the same tab because it is the organization's own site; section 10); What a Volunteer Day Looks Like (placeholder); Volunteer Waiver (the page at `/volunteer/waiver/`, marked "Working draft" until the board adopts it; the row was called "Participant Waiver" while it was a placeholder); Distribution Log Form (a fillable PDF, section 5). Until Nov 28, 2026 the two links went to a legacy SignUpGenius page that predated the organization, with a note saying its volunteers were not affiliated. Dylan asked for both to be taken off the site that day. **Do not link to SignUpGenius again.**
-3. **Finance:** Financial Ledger, Inventory, Quarterly Financial Reports (placeholder), Tax Documents.
-4. **Governance** (called "Documents" until Nov 20, 2026): Articles of Incorporation, Bylaws (placeholder), Guiding Principles (placeholder), Organization Policies (placeholder), Current Board Leadership, Board Actions and Meeting Minutes. Names only, no descriptions.
+#### Volunteer
+Added Nov 28, 2026. A short paragraph on what an outreach morning is (Mass at 7:00 a.m., making sandwiches, driving out to give food and supplies, finished by about 10:00 a.m., nothing to bring, no experience needed; from the minutes and the president's own sign-up wording); a button, "See dates and sign up", to the organization's own sign-up at `https://volunteer.mercyworksoutreach.org/` (same tab: it is the organization's own site; section 10); then three rows: See or Cancel Your Dates (the sign-up's look-up by email), Volunteer Waiver (the page at `/volunteer/waiver/`, marked "Working draft" until the board adopts it), and Distribution Log Form (a fillable PDF, section 5). Two small notes: who must agree to the waiver, and "Still to come" (an orientation video, and a page on what a volunteer day looks like). The paragraph does not name the convent; the meeting place is on each date in the sign-up.
+
+Until Nov 28, 2026 the sign-up and schedule links went to a legacy SignUpGenius page that predated the organization, with a note saying its volunteers were not affiliated. Dylan asked for both to be taken off the site that day. **Do not link to SignUpGenius again.**
+
+#### Records
+The old Info page without its volunteer and impact sections (Nov 28, 2026). A visible heading and one sentence ("The books and the governing documents of Mercy Works Outreach, open to anyone."), the "New and still forming" notice (an inline SVG warning triangle in Mercy Blue, not an emoji), then two sections:
+1. **Finance:** Financial Ledger, Inventory, Tax Documents.
+2. **Governance** (called "Documents" until Nov 20, 2026): Articles of Incorporation, Current Board Leadership, Board Actions and Meeting Minutes. Names only, no descriptions.
+Then one line, "Still to come": impact updates and newsletters, quarterly financial reports, the bylaws, guiding principles and organization policies. The Impact section will come back as its own section when there is a first update to show.
 
 #### Contact
-Email and mailing address only, with a sentence that there is no phone number and that both go to a shared office. The map is a static image made once from OpenStreetMap tiles with a pin at the office, so no map service loads on the site. Keep the "© OpenStreetMap contributors" credit under it. Never embed Google Maps or any live map; the plain link to Google Maps is fine.
+Reached from the footer of every page, not from the menu (Nov 28, 2026). Email and mailing address only, with a sentence that there is no phone number and that both go to a shared office. The map is a static image made once from OpenStreetMap tiles with a pin at the office, so no map service loads on the site. Keep the "© OpenStreetMap contributors" credit under it. Never embed Google Maps or any live map; the plain link to Google Maps is fine.
 
 #### Support
 Rebuilt on Nov 23, 2026. Dylan asked for the page to show Zeffy's embedded version of things, to show the two campaigns on his Zeffy page, to give people a way to that page, and to be a better page overall. It is a wide page (`page-wide`), like the financial pages. In order:
@@ -471,7 +477,7 @@ python3 tools/zeffy.py enter <fingerprint> "<label>"       enter a waiting onlin
 - **DNS at Cloudflare:** four A records for `@` to `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`, and a CNAME for `www` to `dlb1177.github.io`. **They must stay "DNS only" (grey cloud), not proxied,** or GitHub cannot issue the certificate.
 - **To deploy:** commit and push to `main`. The site is live in about a minute.
 - **The volunteer sign-up is hosted separately,** on Cloudflare (a Worker and a D1 database) at `volunteer.mercyworksoutreach.org`. A push to `main` does **not** deploy it; section 10 says how. It does not touch the records above: Cloudflare adds its own record for the `volunteer` name.
-- **To confirm a deploy:** `gh api repos/dlb1177/mercyworksoutreach/pages/builds/latest --jq '.status+" "+.commit'` shows `built` and the commit. The CDN caches pages for about ten minutes, so check the live site with a throwaway query string, such as `curl -s "https://mercyworksoutreach.org/info/?v=123"`.
+- **To confirm a deploy:** `gh api repos/dlb1177/mercyworksoutreach/pages/builds/latest --jq '.status+" "+.commit'` shows `built` and the commit. The CDN caches pages for about ten minutes, so check the live site with a throwaway query string, such as `curl -s "https://mercyworksoutreach.org/records/?v=123"`.
 - **Do not change the Pages custom-domain setting unless something is broken.** Saving it through GitHub's settings or API makes GitHub commit to `CNAME` on the remote, and the next push needs `git pull --rebase origin main` first.
 - Because the whole repo is served, everything in it is public at its path, including this file, `CLAUDE.md` and `tools/`.
 
@@ -491,7 +497,7 @@ python3 tools/zeffy.py enter <fingerprint> "<label>"       enter a waiting onlin
 10. **Never add blue stripes resembling the Missionaries of Charity sari border, never use Mother Teresa's image, and never pair the logo with her name.**
 11. **Never edit or delete a ledger row in a closed month, reuse an id, or force a balance with a plug row.**
 12. **Never enter an online gift by hand, and never bring back the export import.** Online gifts are entered only by `tools/zeffy.py`, which checks the log first so no gift is entered twice. **Never write a donor's name, email address or home address to any file,** in the repo or out of it; they stay in Zeffy (section 6).
-13. **Never add a donate button, a ledger category, or a menu item** without Dylan asking. (He asked for the giving button and box on Support on Nov 21, 2026. Do not add giving buttons to other pages.)
+13. **Never add a donate button, a ledger category, or a menu item** without Dylan asking, and never rename a menu item. (He asked for the giving button and box on Support on Nov 21, 2026; do not add giving buttons to other pages. He chose the present menu on Nov 28, 2026.)
 14. **Never publish where stock is stored.**
 15. **Never rewrite git history or force-push** without Dylan's explicit say-so (see section 9).
 16. **Never put private details in this file or in `CLAUDE.md`.** Both are public.
@@ -505,9 +511,9 @@ python3 tools/zeffy.py enter <fingerprint> "<label>"       enter a waiting onlin
 
 ### Needs a decision from Dylan
 - **The volunteer sign-up and waiver (built Nov 28, 2026; section 10).** Things he was told that day and has not yet answered:
-  - *The waiver is a working draft.* The document he supplied is headed "Draft for board and legal review" and ends with a note that a Minnesota attorney should review it. The page and the PDF are marked "Working draft, under review by the board". Before the sign-up goes live the board should adopt it; then set `status` to `""` in `tools/signup/src/waiver.js`, run `make-waiver.mjs`, change the Info row's label, and deploy.
+  - *The waiver is a working draft.* The document he supplied is headed "Draft for board and legal review" and ends with a note that a Minnesota attorney should review it. The page and the PDF are marked "Working draft, under review by the board". Before the sign-up goes live the board should adopt it; then set `status` to `""` in `tools/signup/src/waiver.js`, run `make-waiver.mjs`, change the label on the Volunteer page's waiver row, and deploy.
   - *The paper copy's closing words were adapted by Claude.* The source was written for acceptance online only. Section 11 on the PDF ("Acknowledgment and Signature") says the agreement takes effect when signed and applies to the service dates written on it; section 9 still speaks of electronic acceptance. An attorney should look at both.
-  - *The legacy SignUpGenius sign-ups for future dates were copied on Nov 28, 2026,* at his request: the two future dates then on that page (Dec 5 and Dec 19, 2026, 7:00 to 10:00 a.m., 8 spots each, both full), 16 sign-ups by 12 people. They were entered straight into the database as people added by an administrator, with an email address or phone number only where the list he supplied had one, and **with no waiver on file,** so each shows "None on file" on the roster and "NEEDED" on the sign-in sheet until a paper waiver is marked received. The title, meeting place and details of the two dates were written by the session from the SignUpGenius description and can be edited. The SignUpGenius page itself still exists (it belongs to the president's account, not to this repo) and is no longer linked from the site; anyone who signs up or cancels there after that day is not in the database, so he was advised to have it closed. **Decided the same day: people added by hand never get a reminder and can never accept the waiver online, even when they have an email address. Both are only for people who sign themselves up online; someone added by hand signs the paper waiver in person.** Do not change either without his asking. His test date of Nov 30, 2026 ("Not a real event") was still on the schedule when the Info page began linking to it, so the session closed sign-up on it (reopening is one click on its roster page); it drops off once it has passed, and he can now delete it.
+  - *The legacy SignUpGenius sign-ups for future dates were copied on Nov 28, 2026,* at his request: the two future dates then on that page (Dec 5 and Dec 19, 2026, 7:00 to 10:00 a.m., 8 spots each, both full), 16 sign-ups by 12 people. They were entered straight into the database as people added by an administrator, with an email address or phone number only where the list he supplied had one, and **with no waiver on file,** so each shows "None on file" on the roster and "NEEDED" on the sign-in sheet until a paper waiver is marked received. The title, meeting place and details of the two dates were written by the session from the SignUpGenius description and can be edited. The SignUpGenius page itself still exists (it belongs to the president's account, not to this repo) and is no longer linked from the site; anyone who signs up or cancels there after that day is not in the database, so he was advised to have it closed. **Decided the same day: people added by hand never get a reminder and can never accept the waiver online, even when they have an email address. Both are only for people who sign themselves up online; someone added by hand signs the paper waiver in person.** Do not change either without his asking. His test date of Nov 30, 2026 ("Not a real event") was still on the schedule when the site began linking to it, so the session closed sign-up on it (reopening is one click on its roster page); it drops off once it has passed, and he can now delete it.
   - *Email is on (Nov 28, 2026).* He chose Cloudflare's paid Workers plan ($5 a month) over a free plan at a separate email company, upgraded, and set the domain up for sending. He confirmed the confirmation email and the note to info@ both arrive. **Still to confirm: the first reminder from the daily timer,** due the morning of Nov 29, 2026 (section 10). He also said nothing else sends mail as the info@ address today (it only forwards), so the DMARC record Cloudflare added, `p=reject`, is right for now; if another service is ever to send as the domain, look at that record first.
   - *Names on the public schedule* are a first name and last initial, and a volunteer may untick a box to be listed as "Volunteer". SignUpGenius shows names in the same way.
   - *An emergency contact is asked for but not required.* The waiver draft's administrative note says to collect it.
@@ -533,15 +539,15 @@ python3 tools/zeffy.py enter <fingerprint> "<label>"       enter a waiting onlin
 - **The first Zeffy payout ($280.00: the $250.00 and $30.00 online gifts),** not yet paid out as of Nov 28, 2026. It is the first real payout: when it happens, check by hand that the daily run recorded its date in `financials/zeffy-log.csv` (the way Zeffy reports a payout date through the connector had not been seen when the sync was built). Clear it with `payout` when it appears on a bank statement.
 - **The donor record after Nov 21, 2026.** `ledger.py support` (the public support test) and the donor opt-in check still read `Books/donors.csv`, which is no longer updated. When the test or the $250 acknowledgment letters are next needed, take the donors from Zeffy, and rework `support` to do the same.
 - **The November bank statement,** to close the first month.
-- **Bylaws and the conflict-of-interest policy:** drafted, not adopted. When adopted and signed, publish them (the Info page has a Bylaws placeholder) and list the adopting action on the Board Actions page.
+- **Bylaws and the conflict-of-interest policy:** drafted, not adopted. When adopted and signed, publish them (the Records page names the bylaws in its "Still to come" line; add a row under Governance) and list the adopting action on the Board Actions page.
 - **Minnesota sales tax exemption** and **insurance quotes:** not started.
 - **An acknowledgment letter** to the director who gave, covering the formation gifts, the cheque, the online gift and the goods, signed by the president.
 - **The Distribution Log form** has been filled and checked on a Mac only. Dylan was asked to try it in Adobe Reader and on a phone.
 - **Food donated on the day of an outreach** (Nov 27, 2026: sandwiches, hot chocolate, pastries) is not in the Donated Goods log, because it has no recorded value or donor. Dylan was asked on Nov 27, 2026 whether gifts like that should be recorded as gifts in kind.
 - **The date the packages were made** was entered as Nov 22, 2026, the day Dylan said they were done. He was asked to say if it was another day.
 
-### Placeholders on the site, to fill when the thing exists
-Impact Updates; Newsletters; Orientation Video for New Volunteers; What a Volunteer Day Looks Like;  Quarterly Financial Reports; Bylaws; Guiding Principles; Organization Policies; Annual Tax Returns; the list of goods we need on the Support page ("Give goods" under Other Ways to Help). An optional `/about/` page with a longer statement of the tenets was once planned; do not build it unless asked.
+### Not on the site yet, to add when the thing exists
+Named in the "Still to come" lines (section 3): impact updates; newsletters; an orientation video for new volunteers; what a volunteer day looks like; quarterly financial reports; bylaws; guiding principles; organization policies. Also: Annual Tax Returns (a "Coming" row on Tax Documents) and the list of goods we need on the Support page ("Give goods" under Other Ways to Help). An optional `/about/` page with a longer statement of the tenets was once planned; do not build it unless asked.
 
 ### Small things a new session might trip on
 - The tagline is a trial and may change.
@@ -554,11 +560,11 @@ Impact Updates; Newsletters; Orientation Video for New Volunteers; What a Volunt
 
 ## 10. Volunteer sign-up and waiver
 
-Built Nov 28, 2026, at Dylan's request: the organization's own sign-up, to replace SignUpGenius, with the waiver accepted as part of signing up. **Status (Nov 28, 2026): in use.** It is deployed at `https://volunteer.mercyworksoutreach.org`, the administrator password is set, email and the daily timer are on, the two future dates from SignUpGenius are in it, and the Info page links to it in place of SignUpGenius. Still open: the waiver is marked a working draft (section 9), and the first reminder sent by the timer has not yet been seen. Update this line when that changes.
+Built Nov 28, 2026, at Dylan's request: the organization's own sign-up, to replace SignUpGenius, with the waiver accepted as part of signing up. **Status (Nov 28, 2026): in use.** It is deployed at `https://volunteer.mercyworksoutreach.org`, the administrator password is set, email and the daily timer are on, the two future dates from SignUpGenius are in it, and the site's Volunteer page links to it in place of SignUpGenius. Still open: the waiver is marked a working draft (section 9), and the first reminder sent by the timer has not yet been seen. Update this line when that changes.
 
 ### What it is
 - **The waiver** has one source, `tools/signup/src/waiver.js`. From it come the waiver page on the site (`/volunteer/waiver/`), the signable PDF (`/documents/volunteer/volunteer-waiver.pdf`, four pages: Part 1 with signature lines, Part 2 for a parent or guardian), and the words the sign-up shows and stores. The original Word file stays in `Document_Inbox/`; its administrative and legal-review notes are not part of the agreement and are not published.
-- **The sign-up** is a small program (a Cloudflare Worker, `tools/signup/src/`) with a database (Cloudflare D1). It is the first part of the site that has to remember what people type, which a static page cannot do. It is served at `volunteer.mercyworksoutreach.org`, wears the main site's masthead, footer and style sheet (`style.css` holds its rules), and sends no script to the browser.
+- **The sign-up** is a small program (a Cloudflare Worker, `tools/signup/src/`) with a database (Cloudflare D1). It is the first part of the site that has to remember what people type, which a static page cannot do. It is served at `volunteer.mercyworksoutreach.org`, wears the main site's masthead, footer and style sheet (`style.css` holds its rules; its menu underlines Volunteer), and sends no script to the browser.
 - **Why a separate name and not a page of the main site:** the main site is served by GitHub Pages, and its DNS records must stay "DNS only" (section 7), so Cloudflare cannot run a program at `mercyworksoutreach.org/...`. A name of its own leaves the site's hosting untouched.
 
 ### What a volunteer sees
@@ -607,7 +613,7 @@ From `tools/signup/`, on Dylan's Mac.
 4. `npx wrangler deploy`. Cloudflare makes the `volunteer` DNS record and its certificate by itself. (Done Nov 28, 2026. The first deploys could not register the daily timer, because the account had never opened Workers & Pages in the dashboard, which is what gives an account its `workers.dev` name. Dylan opened it and the timer registered the same day; a good deploy prints `schedule: 0 15 * * *`.)
 5. `npx wrangler secret put ADMIN_PASSWORD`: **Dylan types the password himself** (12 characters or more; the administrator page stays shut until it is set). It is never written to a file or said in a chat.
 6. Open `https://volunteer.mercyworksoutreach.org/admin`, log in, add the dates, and try a sign-up from a phone.
-7. Then change the two Info links, remove the SignUpGenius note, and update this section, section 3 and section 9. (Done Nov 28, 2026.)
+7. Then link the site to it, remove the SignUpGenius links and note, and update this section, section 3 and section 9. (Done Nov 28, 2026.)
 
 **Later deploys** are step 4 alone. A change to `schema.sql` also needs step 3.
 

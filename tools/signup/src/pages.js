@@ -31,8 +31,8 @@ export function layout(env, { title, body, wide = false, hidden = false, admin =
       <p class="tagline">Called to Love. Sent to Serve.</p>
       <nav aria-label="Site">
         <a href="${site}/">Home</a>
-        <a href="${site}/info/" aria-current="true">Info</a>
-        <a href="${site}/contact/">Contact</a>
+        <a href="${site}/volunteer/" aria-current="true">Volunteer</a>
+        <a href="${site}/records/">Records</a>
         <a href="${site}/support/" class="support">Support</a>
       </nav>
     </header>
@@ -47,6 +47,7 @@ ${body}
     <p class="org">Mercy Works Outreach</p>
     <p>A Minnesota nonprofit corporation &middot; EIN 43-3046884</p>
     <p>323 Washington Ave N, Ste 200, Minneapolis, MN 55401</p>
+    <p class="contact"><a href="${site}/contact/">Contact</a></p>
     <p>&copy; ${year} Mercy Works Outreach</p>
   </footer>
 </body>
