@@ -264,6 +264,37 @@ test("one form can take several dates; a volunteer can cancel one from their pri
   assert.equal((await app.get("/my/AAAAAAAAAAAAAAAAAAAAAAAA")).status, 404);
 });
 
+test("a volunteer can find and cancel their dates with only their email address", async () => {
+  const app = start();
+  const first = await app.addDate();
+  const second = await app.addDate({ date: "2030-03-16" });
+  await app.signUp(first, { emergency_name: "Pat Sample", emergency_phone: "612-555-0101" });
+  await app.signUp(second);                                   // a second visit, same address
+  await app.signUp(first, { first_name: "Otto", last_name: "Other", email: "otto@example.test" });
+  assert.match((await app.get("/")).text, /href="\/mine"/);
+  assert.match((await app.get("/mine")).text, /no link or password to remember/);
+
+  assert.equal((await app.post("/mine", { email: "maria@example.test" })).status, 422, "the box must be ticked");
+  assert.equal((await app.post("/mine", { email: "nonsense", mine: "1" })).status, 422);
+  assert.match((await app.post("/mine", { email: "nobody@example.test", mine: "1" })).text, /found no upcoming dates/);
+
+  const found = (await app.post("/mine", { email: "Maria@Example.test", mine: "1" })).text;
+  assert.match(found, /Saturday, March 9, 2030/);
+  assert.match(found, /Saturday, March 16, 2030/);
+  assert.equal(found.match(/\/cancel\/\d+/g).length, 2, "her two dates, and not Otto's");
+  assert.ok(!found.includes("555-01") && !found.includes("Sample") && !found.includes("Pat"), "dates only: no name, phone or emergency contact");
+
+  const cancel = found.match(/href="(\/my\/[^"]+\/cancel\/\d+)"/)[1];
+  assert.equal((await app.post(cancel, {})).status, 303);
+  const after = (await app.post("/mine", { email: "maria@example.test", mine: "1" })).text;
+  assert.equal(after.match(/\/cancel\/\d+/g).length, 1);
+  assert.equal(app.rows("SELECT * FROM signups WHERE status = 'active'").length, 2);
+
+  let last;
+  for (let i = 0; i < 12; i++) last = await app.post("/mine", { email: "guess" + i + "@example.test", mine: "1" });
+  assert.equal(last.status, 429, "trying many addresses is slowed down");
+});
+
 test("forms sent by programs are turned away", async () => {
   const app = start();
   const slot = await app.addDate();
@@ -384,7 +415,10 @@ test("email is sent only when it is switched on, and reminders go once", async (
   assert.ok(sent[0].text.includes(ORIGIN + res.location.split("?")[0]));
   sent.length = 0;
   on.setNow(wallToMoment("America/Chicago", "2030-03-07", "09:00").toISOString());
-  assert.equal(await daily(on.env), 1);
+  assert.equal(await daily(on.env), 0, "two days before is too early");
+  on.setNow(wallToMoment("America/Chicago", "2030-03-08", "09:00").toISOString());
+  assert.equal(await daily(on.env), 1, "the day before");
+  assert.match(sent[0].text, /signed up for tomorrow, Saturday, March 9, 2030/);
   assert.match(sent[0].subject, /Reminder: Sat, Mar 9, 2030/);
   assert.equal(await daily(on.env), 0, "no second reminder");
 });

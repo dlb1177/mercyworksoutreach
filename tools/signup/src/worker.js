@@ -22,7 +22,7 @@ import {
 import { WAIVER, waiverText } from "./waiver.js";
 
 const ADMIN_HOURS = 12;          // how long an administrator stays logged in
-const REMINDER_DAYS = 2;         // reminder email this many days before a date (only if volunteer email is on)
+const REMINDER_DAYS = 1;         // reminder email the day before a date (only if volunteer email is on)
 const MAX_SLOTS_PER_FORM = 20;
 
 export default {
@@ -215,6 +215,31 @@ async function route(request, env, ctx) {
     return redirect(`/my/${reg.token}?cancelled=1`);
   }
 
+  // Look up your own dates by email address. Dylan asked for this (Nov 28, 2026) so that
+  // no one has to keep a link: it is deliberately not a secret. It shows only dates,
+  // never contact details, and look-ups from one connection are limited.
+  if (path === "/mine" && method === "GET") return page(P.minePage(env, {}));
+  if (path === "/mine" && method === "POST") {
+    const ip = request.headers.get("CF-Connecting-IP") || "";
+    if (await tooMany(db, "mine:" + ip, 12, 900, now)) {
+      return page(P.messagePage(env, { title: "Please wait a little", text: "Too many look-ups have come from this connection. Please try again in fifteen minutes, or write to info@mercyworksoutreach.org." }), 429);
+    }
+    const form = await readForm(request);
+    const email = clean(form && form.get("email"), 254);
+    const errors = [];
+    if (!validEmail(email)) errors.push("Give the email address you signed up with.");
+    if (!form || !form.get("mine")) errors.push("Tick the box to say this is your own email address.");
+    if (errors.length) return page(P.minePage(env, { email, errors }), 422);
+    const items = (await all(db.prepare(
+      `SELECT g.id, r.token, x.name AS slot_name, s.id AS session_id, s.date, s.start_time, s.end_time, s.title, s.place, s.status AS session_status
+       FROM signups g JOIN registrations r ON r.id = g.registration_id JOIN slots x ON x.id = g.slot_id JOIN sessions s ON s.id = x.session_id
+       WHERE lower(r.email) = lower(?) AND g.status = 'active' AND s.date >= ? ORDER BY s.date, s.start_time, g.id`).bind(email, wall.date))).map((i) => {
+      const state = stateOf({ status: i.session_status, date: i.date, start_time: i.start_time, end_time: i.end_time }, wall);
+      return Object.assign(i, { state, canCancel: state === "open" || state === "closed" });
+    }).filter((i) => i.state !== "past");
+    return page(P.minePage(env, { email, items }));
+  }
+
   if ((m = path.match(/^\/calendar\/(\d+)\.ics$/)) && method === "GET") {
     const session = await db.prepare("SELECT * FROM sessions WHERE id = ? AND status != 'cancelled'").bind(Number(m[1])).first();
     if (!session) return notFound(env);
@@ -230,7 +255,7 @@ async function route(request, env, ctx) {
     return page(P.waiverCopyPage(env, { version: m[1], text, current: m[1] === WAIVER.version }));
   }
 
-  if (path === "/robots.txt") return new Response("User-agent: *\nDisallow: /my/\nDisallow: /admin\nDisallow: /signup\nDisallow: /waiver/\n", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  if (path === "/robots.txt") return new Response("User-agent: *\nDisallow: /my/\nDisallow: /mine\nDisallow: /admin\nDisallow: /signup\nDisallow: /waiver/\n", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
   if (path === "/favicon.ico") return Response.redirect(env.SITE + "/favicon.ico", 301);
 
   return notFound(env);
@@ -341,7 +366,7 @@ async function signUp(request, env, ctx, now, wall) {
   let emailed = false;
   if (volunteerEmailOn(env)) {
     emailed = await mail(env, v.email, "You are signed up: Mercy Works Outreach",
-      `Thank you, ${v.first_name}. You are signed up for:\n\n${list.join("\n")}\n\nYour private link, to see or cancel your dates:\n${env.ORIGIN}/my/${token}\n\nYou accepted the volunteer waiver, version ${WAIVER.version}. The text you accepted:\n${env.ORIGIN}/waiver/${WAIVER.version}\n\nQuestions? Reply to info@mercyworksoutreach.org.\n\nMercy Works Outreach\n`);
+      `Thank you, ${v.first_name}. You are signed up for:\n\n${list.join("\n")}\n\nTo see or cancel your dates:\n${env.ORIGIN}/my/${token}\n(or go to ${env.ORIGIN}/mine and enter your email address)\n\nYou accepted the volunteer waiver, version ${WAIVER.version}. The text you accepted:\n${env.ORIGIN}/waiver/${WAIVER.version}\n\nQuestions? Reply to info@mercyworksoutreach.org.\n\nMercy Works Outreach\n`);
   }
   const missed = open.length - got.length;
   return redirect(`/my/${token}?new=1${emailed ? "&e=1" : ""}${missed ? "&missed=" + missed : ""}`);
@@ -362,7 +387,7 @@ async function daily(env) {
   let sent = 0;
   for (const d of due) {
     const ok = await mail(env, d.email, `Reminder: ${shortDate(d.date)} with Mercy Works Outreach`,
-      `Hello ${d.first_name},\n\nA reminder that you are signed up for ${longDate(d.date)}, ${timeRange(d.start_time, d.end_time)}: ${d.title}${d.place ? "\nWhere: " + d.place : ""}\n\nIf you can no longer come, please cancel here so someone else can take the spot:\n${env.ORIGIN}/my/${d.token}\n\nThank you.\nMercy Works Outreach\n`);
+      `Hello ${d.first_name},\n\nA reminder that you are signed up for tomorrow, ${longDate(d.date)}, ${timeRange(d.start_time, d.end_time)}: ${d.title}${d.place ? "\nWhere: " + d.place : ""}\n\nIf you can no longer come, please cancel here so someone else can take the spot:\n${env.ORIGIN}/my/${d.token}\n(or go to ${env.ORIGIN}/mine and enter your email address)\n\nThank you.\nMercy Works Outreach\n`);
     if (ok) { await db.prepare("UPDATE signups SET reminded_at = ? WHERE id = ?").bind(now.toISOString(), d.id).run(); sent++; }
   }
   return sent;

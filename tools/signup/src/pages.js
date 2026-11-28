@@ -96,6 +96,7 @@ export function schedulePage(env, { sessions, flash }) {
   const anyOpen = sessions.some((s) => s.state === "open" && s.slots.some((x) => !isFull(x)));
   const body = html`      <h1 class="title">Volunteer Sign-Up</h1>
       <p>Tick the dates you can come, then choose <strong>Continue</strong>. You will be asked for your name and how to reach you, and to read and accept the <a href="${env.SITE}${WAIVER.page}">volunteer waiver</a>.</p>
+      <p class="note"><strong>Already signed up?</strong> <a href="/mine">See or cancel your dates</a> with the email address you signed up with.</p>
       ${flash ? notice(flash) : ""}
 
       <h2 id="upcoming">Upcoming</h2>
@@ -120,7 +121,6 @@ export function schedulePage(env, { sessions, flash }) {
         ${anyOpen ? html`<div class="signup-bar"><button class="button" type="submit">Continue</button></div>` : ""}
       </form>`}
 
-      <p class="note"><strong>Already signed up?</strong> Open the private link you were shown when you signed up to see or cancel your dates. If you have lost it, write to <a href="mailto:${ORG_EMAIL}">${ORG_EMAIL}</a>.</p>
       <p class="note"><strong>Under 18?</strong> A parent or guardian must sign the consent in the <a href="${env.SITE}${WAIVER.pdf}" target="_blank" rel="noopener">signable waiver</a> before a minor takes part, and a responsible adult must come along.</p>`;
   return layout(env, { title: "Volunteer Sign-Up", body });
 }
@@ -175,7 +175,7 @@ export function signupPage(env, { chosen, values = {}, errors = [], formToken })
 
         <p class="accept"><label class="check"><input type="checkbox" name="accept" value="${WAIVER.version}" required> <span>${WAIVER.accept}</span></label></p>
 
-        <p class="note"><strong>What we keep.</strong> Your name, how to reach you, the dates you chose, and a record of when you accepted the waiver and from which internet address. Only the people who run the outreach can see it. It is never sold or shared, and this page uses no tracking.</p>
+        <p class="note"><strong>What we keep.</strong> Your name, how to reach you, the dates you chose, and a record of when you accepted the waiver and from which internet address. Only the people who run the outreach can see your details. They are never sold or shared, and this page uses no tracking. So that there is nothing to remember, your dates can be seen and cancelled by entering your email address on this site.</p>
 
         <p class="form-end"><button class="button" type="submit">Sign me up</button></p>
       </form>`;
@@ -190,7 +190,7 @@ export function myPage(env, { reg, items, flash, isNew, emailed }) {
   const body = html`      <h1 class="title">${isNew ? "You’re signed up" : "Your sign-up"}</h1>
       ${flash ? notice(flash) : ""}
       <p>${isNew ? "Thank you" : "Hello"}, ${reg.first_name}. ${active.length ? "Here is what you are signed up for." : "You have no dates right now."}</p>
-      <div class="notice"><p><strong>Keep this page.</strong> Bookmark it or copy its address now. It is your private link for seeing or cancelling your dates${emailed ? ", and we have emailed it to you as well" : ", and it is not sent to you any other way"}.</p></div>
+      <p class="note">To come back later, choose <a href="/mine">See or cancel your dates</a> on the schedule and enter your email address${emailed ? ". We have also emailed you a link to this page" : ""}.</p>
 
       <h2>Your dates</h2>
       ${active.length ? html`<ul class="rows mine">
@@ -209,6 +209,30 @@ export function myPage(env, { reg, items, flash, isNew, emailed }) {
 
       <p class="note">Questions, or a change you cannot make here? Write to <a href="mailto:${ORG_EMAIL}">${ORG_EMAIL}</a>.</p>`;
   return layout(env, { title: "Your sign-up", body, hidden: true });
+}
+
+// Look up your own dates with the email address you signed up with. No link or password.
+export function minePage(env, { email = "", items = null, errors = [] }) {
+  const body = html`      <h1 class="title">Your dates</h1>
+      ${errorBox(errors)}
+      ${items && items.length ? html`
+      <p>Upcoming dates signed up with <strong>${email}</strong>:</p>
+      <ul class="rows mine">
+        ${items.map((i) => html`<li>
+          <span><strong>${longDate(i.date)}</strong><br>${timeRange(i.start_time, i.end_time)}${i.place ? html` · ${i.place}` : ""}<br>${i.title}${i.slot_name !== "Volunteer" ? html` · ${i.slot_name}` : ""}${i.session_status === "cancelled" ? html`<br><span class="tag">This date has been cancelled</span>` : ""}</span>
+          <span class="row-actions"><a href="/calendar/${i.session_id}.ics">Add to calendar</a>${i.canCancel ? html` <a href="/my/${i.token}/cancel/${i.id}">Cancel</a>` : ""}</span>
+        </li>`)}
+      </ul>
+      <p class="note">To add another date, <a href="/">go back to the schedule</a> and sign up again. To look up a different address, <a href="/mine">start over</a>.</p>`
+      : html`
+      ${items ? notice(html`We found no upcoming dates for <strong>${email}</strong>. Check the spelling, or try another address you may have used.`) : html`<p>Enter the email address you signed up with to see your dates or cancel one. There is no link or password to remember.</p>`}
+      <form method="post" action="/mine" class="form">
+        <p class="field"><label for="email">Email</label><input id="email" name="email" type="email" required maxlength="254" autocomplete="email" value="${email}"></p>
+        <p><label class="check"><input type="checkbox" name="mine" value="1" required> <span>This is my own email address, and I am looking up my own sign-ups.</span></label></p>
+        <p class="form-end"><button class="button" type="submit">Show my dates</button> <a class="button quiet" href="/">Back to the schedule</a></p>
+      </form>`}
+      <p class="note">Something you cannot change here? Write to <a href="mailto:${ORG_EMAIL}">${ORG_EMAIL}</a>.</p>`;
+  return layout(env, { title: "Your dates", body, hidden: true });
 }
 
 export function cancelPage(env, { reg, item }) {
