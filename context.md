@@ -28,7 +28,7 @@ Read this before making any change to this repo. It is written so that a session
 python3 -m unittest tools/test_ledger.py tools/test_zeffy.py    25 tests, should all pass
 python3 tools/ledger.py check                                    should print "check passed"
 python3 tools/ledger.py summary                                  the books at a glance
-node --test tools/signup/test/signup.test.mjs                    20 tests of the volunteer sign-up (needs Node 22.5 or later)
+node --test tools/signup/test/signup.test.mjs                    21 tests of the volunteer sign-up (needs Node 22.5 or later)
 ```
 Without `Books/`, `check` also prints one warning that donor names could not be checked against opt-ins. That is expected.
 
@@ -554,7 +554,7 @@ Impact Updates; Newsletters; Orientation Video for New Volunteers; What a Volunt
 
 ## 10. Volunteer sign-up and waiver
 
-Built Nov 28, 2026, at Dylan's request: the organization's own sign-up, to replace SignUpGenius, with the waiver accepted as part of signing up. **Status (Nov 28, 2026): deployed and answering at `https://volunteer.mercyworksoutreach.org`, with an empty schedule. Still to do before it is in use: Dylan sets the administrator password (step 5 below), adds the dates and tries a sign-up; then the Info page's two links are switched from the legacy SignUpGenius page. The daily timer is not registered yet (see "To deploy").** Update this line when that changes.
+Built Nov 28, 2026, at Dylan's request: the organization's own sign-up, to replace SignUpGenius, with the waiver accepted as part of signing up. **Status (Nov 28, 2026): deployed and answering at `https://volunteer.mercyworksoutreach.org`, with an empty schedule. The administrator password was set by Dylan that day. Still to do before it is in use: he adds the dates and tries a sign-up; then the Info page's two links are switched from the legacy SignUpGenius page. The daily timer is not registered yet (see "To deploy").** Update this line when that changes.
 
 ### What it is
 - **The waiver** has one source, `tools/signup/src/waiver.js`. From it come the waiver page on the site (`/volunteer/waiver/`), the signable PDF (`/documents/volunteer/volunteer-waiver.pdf`, four pages: Part 1 with signature lines, Part 2 for a parent or guardian), and the words the sign-up shows and stores. The original Word file stays in `Document_Inbox/`; its administrative and legal-review notes are not part of the agreement and are not published.
@@ -573,7 +573,7 @@ Add a date, or a run of dates every 1, 2 or 4 weeks; give a date one or more kin
 Only in the Cloudflare database, never in this repo: each registration (name, email, phone, emergency contact, note, whether to show the name), the dates it holds, and the waiver record (version, the words beside the box, the time, the internet address and browser). The exact text of every waiver version anyone has accepted is kept in the database and never changed. The public gets no cookie; the only cookie is the administrator's log-in, which lasts 12 hours.
 
 ### Guards
-Every value typed by a visitor is escaped before it is shown. A spot is taken in one database step that checks it is still open and not full, so two people cannot take the last place. The same email address cannot hold the same spot twice. Sign-up closes when a date starts. Forms posted by programs are turned away (a hidden box, a signed time stamp, and a limit of 40 posts an hour from one connection). Password guesses are limited to 8 in fifteen minutes. Every administrator change needs a token from the page it was made on. Pages carry a strict Content-Security-Policy and are never cached or passed on as a referrer.
+Every value typed by a visitor is escaped before it is shown. A spot is taken in one database step that checks it is still open and not full, so two people cannot take the last place. The same email address cannot hold the same spot twice. Sign-up closes when a date starts. Forms posted by programs are turned away (a hidden box, a signed time stamp, and a limit of 40 posts an hour from one connection). Password guesses are limited to 8 in fifteen minutes. Every administrator change needs a token from the page it was made on. Pages carry a strict Content-Security-Policy, are never cached, and are never passed on to another site as a referrer. **The referrer setting must stay `same-origin`, not `no-referrer`:** under `no-referrer` a browser sends `Origin: null` with our own forms, and on the first day (Nov 28, 2026) that made every administrator change fail with "That request could not be checked" until it was fixed. The tests did not catch it because they named the origin themselves; one now sends `null`.
 
 ### Files
 ```
@@ -585,7 +585,7 @@ tools/signup/schema.sql         the database tables (safe to run again)
 tools/signup/wrangler.toml      Cloudflare settings: the name, the address, the database, the daily timer
 tools/signup/make-waiver.mjs    writes the waiver page and the signable PDF from waiver.js
 tools/signup/dev.mjs            runs the sign-up on this computer with made-up dates, to look at it
-tools/signup/test/              20 tests, and a stand-in database for them
+tools/signup/test/              21 tests, and a stand-in database for them
 ```
 No packages are installed and there is no `package.json`: the code is plain JavaScript, the tests use Node's own test runner and SQLite, and Cloudflare's command-line tool is run with `npx wrangler` when needed.
 

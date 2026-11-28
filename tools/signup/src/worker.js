@@ -52,7 +52,9 @@ function withHeaders(response, env) {
   const site = env.SITE;
   r.headers.set("Content-Security-Policy", `default-src 'none'; style-src ${site}; font-src ${site}; img-src ${site}; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`);
   r.headers.set("X-Content-Type-Options", "nosniff");
-  r.headers.set("Referrer-Policy", "no-referrer");   // so a private link is never passed on to another site
+  // A private link is never passed on to another site. Not "no-referrer": that makes
+  // browsers send "Origin: null" on our own forms, which the administrator check reads.
+  r.headers.set("Referrer-Policy", "same-origin");
   r.headers.set("Cache-Control", "no-store");
   r.headers.set("Strict-Transport-Security", "max-age=31536000");
   return r;
@@ -439,7 +441,10 @@ async function admin(request, env, url, path, method, now, wall) {
   if (method === "POST") {
     const origin = request.headers.get("Origin");
     form = await readForm(request);
-    if ((origin && origin !== url.origin) || !form || !(await same(form.get("csrf") || "", csrf))) {
+    // A browser may send no Origin, or "null" (privacy settings do this); the form's own
+    // token and the log-in cookie, which other sites cannot send, are the real check.
+    // A request that names another site is always refused.
+    if ((origin && origin !== "null" && origin !== url.origin) || !form || !(await same(form.get("csrf") || "", csrf))) {
       return page(P.messagePage(env, { title: "Please try again", text: "That request could not be checked. Go back, reload the page and try again.", link: "/admin", linkText: "Back to the dates" }), 403);
     }
   }

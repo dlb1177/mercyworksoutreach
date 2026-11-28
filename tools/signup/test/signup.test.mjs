@@ -33,7 +33,7 @@ function start(extra = {}) {
       let body;
       if (form) {
         headers["Content-Type"] = "application/x-www-form-urlencoded";
-        headers.Origin = ORIGIN;
+        headers.Origin = app.origin ?? ORIGIN;
         body = new URLSearchParams(Array.isArray(form) ? form : Object.entries(form)).toString();
       }
       const res = await worker.fetch(new Request(ORIGIN + path, { method, headers, body, redirect: "manual" }), env, ctx);
@@ -78,7 +78,7 @@ test("an empty schedule says so, and pages carry the security headers", async ()
   assert.equal(res.status, 200);
   assert.match(res.text, /No dates are posted right now/);
   assert.match(res.headers.get("Content-Security-Policy"), /default-src 'none'/);
-  assert.equal(res.headers.get("Referrer-Policy"), "no-referrer");
+  assert.equal(res.headers.get("Referrer-Policy"), "same-origin");
   assert.equal(res.headers.get("Set-Cookie"), null, "the public gets no cookie");
 });
 
@@ -108,6 +108,17 @@ test("an administrator's change needs the form's own token", async () => {
   const res = await app.post("/admin/sessions", { csrf: "wrong", date: "2030-03-09", start_time: "07:00", end_time: "10:00", title: "x", slots: "Volunteer | 3" });
   assert.equal(res.status, 403);
   assert.equal(app.rows("SELECT * FROM sessions").length, 0);
+});
+
+test("an administrator's form works however the browser reports where it came from, but never from another site", async () => {
+  const app = start();
+  await app.login();
+  const date = { csrf: app.csrf, date: "2030-03-09", start_time: "07:00", end_time: "10:00", title: "x", slots: "Volunteer | 3", repeat_count: "0", repeat_every: "1" };
+  app.origin = "null";                      // what a browser sends under a strict referrer setting
+  assert.equal((await app.post("/admin/sessions", date)).status, 303);
+  app.origin = "https://elsewhere.example";
+  assert.equal((await app.post("/admin/sessions", date)).status, 403);
+  assert.equal(app.rows("SELECT * FROM sessions").length, 1);
 });
 
 test("adding a date, with repeats, puts it on the public schedule", async () => {
