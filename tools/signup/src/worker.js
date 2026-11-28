@@ -594,11 +594,26 @@ async function admin(request, env, url, path, method, now, wall) {
       return redirect(`/admin/sessions/${id}?m=status`);
     }
 
-    if (what === "/delete" && method === "POST") {
-      const used = await db.prepare("SELECT COUNT(*) AS n FROM signups g JOIN slots x ON x.id = g.slot_id WHERE x.session_id = ?").bind(id).first();
-      if (used.n) return page(P.rosterPage(env, { session: s, ended: await endedOf(id), csrf, errors: ["This date has had sign-ups, so it cannot be deleted. Cancel it instead."] }), 409);
-      await db.batch([db.prepare("DELETE FROM slots WHERE session_id = ?").bind(id), db.prepare("DELETE FROM sessions WHERE id = ?").bind(id)]);
-      await logIt(db, iso, "admin", "Deleted a date", `${s.date}: ${s.title}`);
+    // Delete a date for good (Dylan asked, Nov 28, 2026: cancelling was not enough).
+    // With sign-ups on it, a box must be ticked first. What is kept: a line in the log
+    // naming everyone who was on it, and every waiver accepted online (the registration
+    // row stays). People added by hand who are left with no dates are removed.
+    if (what === "/delete") {
+      const rows = await all(db.prepare(
+        `SELECT g.status, r.first_name, r.last_name, r.waiver_method, r.waiver_version, r.waiver_accepted_at FROM signups g
+         JOIN registrations r ON r.id = g.registration_id JOIN slots x ON x.id = g.slot_id WHERE x.session_id = ? ORDER BY g.id`).bind(id));
+      const active = rows.filter((r) => r.status === "active").length;
+      const counts = { session: s, active, ended: rows.length - active, csrf };
+      if (method === "GET") return page(P.deletePage(env, counts));
+      if (rows.length && form.get("confirm") !== "1") return page(P.deletePage(env, { ...counts, errors: ["Tick the box to say you mean it, or choose Keep it."] }), 422);
+      const who = rows.map((r) => `${r.first_name} ${r.last_name} (${r.status}; waiver ${r.waiver_method === "online" ? "online " + r.waiver_version + " at " + r.waiver_accepted_at : r.waiver_method})`).join("; ");
+      await db.batch([
+        db.prepare("DELETE FROM signups WHERE slot_id IN (SELECT id FROM slots WHERE session_id = ?)").bind(id),
+        db.prepare("DELETE FROM slots WHERE session_id = ?").bind(id),
+        db.prepare("DELETE FROM sessions WHERE id = ?").bind(id),
+        db.prepare("DELETE FROM registrations WHERE waiver_method != 'online' AND id NOT IN (SELECT registration_id FROM signups)"),
+        db.prepare("INSERT INTO log (at, actor, action, detail) VALUES (?, 'admin', 'Deleted a date', ?)").bind(iso, `${s.date} ${s.start_time}: ${s.title}. ${rows.length ? rows.length + " sign-ups deleted with it: " + who : "No sign-ups."}`.slice(0, 6000)),
+      ]);
       return redirect("/admin?m=deleted");
     }
 

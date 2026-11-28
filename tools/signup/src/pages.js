@@ -381,13 +381,13 @@ export function rosterPage(env, { session, ended, csrf, flash, errors, values = 
         <a href="/admin/sessions/${s.id}.csv">Download</a>
         ${emails.length ? html`<a href="mailto:?bcc=${emails.map(encodeURIComponent).join(",")}&subject=${raw(subject)}">Email everyone</a>` : ""}
         <a href="/admin/sessions/new?copy=${s.id}">Copy to a new date</a>
+        <a href="/admin/sessions/${s.id}/delete">Delete</a>
       </p>
       <form method="post" action="/admin/sessions/${s.id}/status" class="admin-actions">
         <input type="hidden" name="csrf" value="${csrf}">
         ${s.status === "open" ? html`<button class="linkbutton" name="status" value="closed">Close sign-up</button>` : ""}
         ${s.status !== "open" ? html`<button class="linkbutton" name="status" value="open">${s.status === "cancelled" ? "Un-cancel and reopen" : "Reopen sign-up"}</button>` : ""}
         ${s.status !== "cancelled" ? html`<button class="linkbutton" name="status" value="cancelled">Cancel this date</button>` : ""}
-        ${s.slots.every((x) => !x.filled) && !ended.length ? html`<button class="linkbutton" formaction="/admin/sessions/${s.id}/delete">Delete</button>` : ""}
       </form>
 
       ${s.slots.map((x) => html`
@@ -433,6 +433,29 @@ export function rosterPage(env, { session, ended, csrf, flash, errors, values = 
           <form method="post" action="/admin/signups/${p.id}/restore"><input type="hidden" name="csrf" value="${csrf}"><button class="linkbutton" type="submit">Put back</button></form></li>`)}</ul>
       </details>` : ""}`;
   return layout(env, { title: shortDate(s.date), body, wide: true, hidden: true, admin: true });
+}
+
+// Deleting a date for good. A date with sign-ups asks for a ticked box first.
+export function deletePage(env, { session, active, ended, csrf, errors }) {
+  const s = session;
+  const total = active + ended;
+  const body = html`${adminNav(csrf)}
+      <h1 class="title">Delete this date?</h1>
+      ${errorBox(errors)}
+      <p><strong>${longDate(s.date)}</strong><br>${timeRange(s.start_time, s.end_time)} · ${s.title} ${statusTag(s)}</p>
+      ${total === 0 ? html`<p>No one has signed up for it. It will be taken off the schedule.</p>` : html`
+      <p>${active === 1 ? "1 person is" : `${active} people are`} signed up${ended ? html`, and ${ended} more cancelled or ${ended === 1 ? "was" : "were"} removed` : ""}. Deleting takes the date off the schedule and removes ${total === 1 ? "that sign-up" : `all ${total} sign-ups`} for good. It cannot be undone.</p>
+      <ul class="plain">
+        <li><strong>No one is told.</strong> If this is a real date that will not happen, <a href="/admin/sessions/${s.id}">cancel it instead</a>: it stays on the schedule marked Cancelled, and you can email everyone.</li>
+        ${s.state === "past" ? html`<li><strong>This date has already taken place.</strong> Its roster is the record of who came and which date each waiver covered. <a href="/admin/sessions/${s.id}.csv">Download it</a> first.</li>` : ""}
+        <li><strong>What is kept:</strong> a line on the Activity page naming everyone who was on it, and the record of each waiver that was accepted online.</li>
+      </ul>`}
+      <form method="post" action="/admin/sessions/${s.id}/delete" class="form">
+        <input type="hidden" name="csrf" value="${csrf}">
+        ${total ? html`<p><label class="check"><input type="checkbox" name="confirm" value="1" required> <span>Yes, delete this date and ${total === 1 ? "its sign-up" : `its ${total} sign-ups`} for good.</span></label></p>` : ""}
+        <p class="form-end"><button class="button" type="submit">Delete${total ? " for good" : ""}</button> <a class="button quiet" href="/admin/sessions/${s.id}">Keep it</a></p>
+      </form>`;
+  return layout(env, { title: "Delete a date", body, hidden: true, admin: true });
 }
 
 export function printPage(env, { session }) {

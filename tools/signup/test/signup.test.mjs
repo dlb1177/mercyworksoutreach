@@ -338,7 +338,8 @@ test("the administrator can close, cancel, change and delete a date", async () =
   await app.signUp(slot);
   await app.post("/admin/sessions/1/status", { csrf: app.csrf, status: "cancelled" });
   assert.match((await app.get("/")).text, /Cancelled/);
-  assert.equal((await app.post("/admin/sessions/1/delete", { csrf: app.csrf })).status, 409, "a date with sign-ups is never deleted");
+  assert.equal((await app.post("/admin/sessions/1/delete", { csrf: app.csrf })).status, 422, "a date with sign-ups is not deleted by one click");
+  assert.equal(app.rows("SELECT * FROM sessions").length, 1);
 
   const res = await app.post("/admin/sessions/1", { csrf: app.csrf, date: "2030-03-10", start_time: "08:00", end_time: "11:00", title: "Sunday outreach", place: "", details: "", ["slot_name_" + slot]: "Helper", ["slot_cap_" + slot]: "6", slots: "Driver | 2" });
   assert.equal(res.location, "/admin/sessions/1?m=saved");
@@ -348,6 +349,39 @@ test("the administrator can close, cancel, change and delete a date", async () =
   await app.addDate({ date: "2030-04-01" });
   assert.equal((await app.post("/admin/sessions/2/delete", { csrf: app.csrf })).location, "/admin?m=deleted");
   assert.equal(app.rows("SELECT * FROM sessions").length, 1);
+});
+
+test("a date with sign-ups can be deleted for good, after a ticked box, and a record is kept", async () => {
+  const app = start();
+  const slot = await app.addDate();
+  const other = await app.addDate({ date: "2030-03-16" });
+  await app.signUp(slot);                                                       // online, this date only
+  await app.signUp([slot, other], { first_name: "Otto", last_name: "Other", email: "otto@example.test" });   // online, both dates
+  await app.post("/admin/sessions/1/add", { csrf: app.csrf, first_name: "Jo", last_name: "Walker", email: "", phone: "", slot_id: String(slot), waiver: "none", show_name: "1" });
+  await app.post("/admin/sessions/2/add", { csrf: app.csrf, first_name: "Kit", last_name: "Stays", email: "", phone: "", slot_id: String(other), waiver: "none", show_name: "1" });
+  const removed = app.rows("SELECT g.id FROM signups g JOIN registrations r ON r.id = g.registration_id WHERE r.first_name = 'Jo'")[0].id;
+  await app.post(`/admin/signups/${removed}/remove`, { csrf: app.csrf });
+
+  const ask = (await app.get("/admin/sessions/1/delete")).text;
+  assert.match(ask, /2 people are signed up, and 1 more cancelled or was removed/);
+  assert.match(ask, /name="confirm" value="1" required/);
+  assert.match(ask, /cancel it instead/);
+  assert.equal(app.rows("SELECT * FROM sessions").length, 2, "asking deletes nothing");
+  assert.equal((await app.post("/admin/sessions/1/delete", { csrf: app.csrf })).status, 422);
+  assert.equal((await app.post("/admin/sessions/1/delete", { csrf: app.csrf, confirm: "1" })).location, "/admin?m=deleted");
+
+  assert.deepEqual(app.rows("SELECT date FROM sessions").map((r) => r.date), ["2030-03-16"]);
+  assert.equal(app.rows("SELECT * FROM slots").length, 1);
+  assert.equal(app.rows("SELECT * FROM signups").length, 2, "only the other date's sign-ups are left");
+  const left = app.rows("SELECT first_name, waiver_method FROM registrations ORDER BY first_name").map((r) => r.first_name + ":" + r.waiver_method);
+  assert.deepEqual(left, ["Kit:none", "Maria:online", "Otto:online"], "online waivers are kept; a hand-added person left with no dates is not");
+  const schedule = (await app.get("/")).text;
+  assert.ok(!schedule.includes("March 9, 2030") && schedule.includes("March 16, 2030"));
+  const log = (await app.get("/admin/log")).text;
+  assert.match(log, /Deleted a date: 2030-03-09 07:00: Saturday morning outreach\. 3 sign-ups deleted with it: Maria Sample \(active; waiver online/);
+  assert.match(log, /Jo Walker \(removed; waiver none\)/);
+  assert.match((await app.get("/admin/sessions/2")).text, /href="\/admin\/sessions\/2\/delete">Delete/);
+  assert.equal((await app.get("/admin/sessions/1")).status, 404);
 });
 
 test("the roster shows private details only to the administrator, with waiver status", async () => {
