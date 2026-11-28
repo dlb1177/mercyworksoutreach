@@ -19,3 +19,8 @@ Books/
 
 # Python cache
 __pycache__/
+
+# Volunteer sign-up (tools/signup): Cloudflare's local working files and local secrets
+node_modules/
+.wrangler/
+.dev.vars

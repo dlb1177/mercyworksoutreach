@@ -712,6 +712,181 @@ ul.plain li { margin: 0 0 0.6em; }
   }
 }
 
+/* The volunteer waiver page, and the volunteer sign-up. The sign-up is served at
+   volunteer.mercyworksoutreach.org by the program in tools/signup and uses this same
+   stylesheet, so these rules style pages that are not in this folder. No script anywhere. */
+
+.waiver-name {
+  margin: -14px 0 22px;
+  font-family: var(--font-heading);
+  font-size: 1.32rem;
+  line-height: 1.3;
+  color: var(--slate);
+}
+.waiver-get { margin: 26px 0 0; }
+.waiver h2 { font-size: 1.6rem; }
+.waiver h3, .signup h3 {
+  margin: 30px 0 8px;
+  font-family: var(--font-heading);
+  font-weight: 500;
+  font-size: 1.32rem;
+  line-height: 1.25;
+  color: var(--deep-blue);
+}
+.waiver ul { margin: 0 0 1em; padding-left: 1.3em; }
+.waiver li { margin: 0 0 0.45em; }
+.waiver .note { margin: 0 0 1em; }
+.waiver-copy { margin: 0; white-space: pre-wrap; font: inherit; font-size: 0.95rem; }
+
+.signup .notice { margin: 0 0 22px; }
+.notice.problem ul { margin: 6px 0 0; padding-left: 1.2em; }
+.signup code { padding: 1px 5px; border-radius: 4px; background: var(--mist); font-size: 0.9em; }
+.tag {
+  margin-left: 6px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--slate);
+  white-space: nowrap;
+}
+
+/* One card for each upcoming date. A spot's "Sign up" pill is a label around a checkbox. */
+.session {
+  margin: 0 0 18px;
+  padding: 20px 22px 8px;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+}
+.session-off { padding-bottom: 20px; background: var(--mist); }
+.signup h3.session-date { margin: 0; font-size: 1.42rem; }
+.session-meta { margin: 2px 0 0; color: var(--slate); }
+.session-title { margin: 8px 0 0; font-weight: 600; }
+.session-details { margin-top: 6px; }
+.session-details p { margin: 0 0 0.5em; font-size: 0.95rem; }
+.slots { list-style: none; margin: 12px 0 0; padding: 0; }
+.slot {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--hairline);
+}
+.slot-name { grid-column: 1; font-weight: 600; }
+.slot-count { grid-column: 1; font-size: 0.88rem; color: var(--slate); }
+.slot-pick {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 18px 9px 13px;
+  border: 1px solid var(--mercy-blue);
+  border-radius: 999px;
+  color: var(--mercy-blue);
+  font-weight: 600;
+  cursor: pointer;
+}
+.slot-pick:hover { background: var(--mist); }
+.slot-pick:has(input:checked) { background: var(--mercy-blue); color: var(--white); }
+.slot-pick input { width: 18px; height: 18px; margin: 0; accent-color: var(--deep-blue); }
+.slot-people { grid-column: 1 / -1; margin: 6px 0 0; font-size: 0.92rem; color: var(--slate); }
+/* The Continue button stays at the foot of the screen while the list scrolls */
+.signup-bar {
+  position: sticky;
+  bottom: 0;
+  margin: 0 -24px;
+  padding: 14px 24px;
+  background: var(--white);
+  border-top: 1px solid var(--hairline);
+  text-align: center;
+}
+
+button.button { border: 0; font: inherit; font-weight: 600; cursor: pointer; }
+.button.quiet { background: var(--white); color: var(--mercy-blue); box-shadow: inset 0 0 0 1px var(--mercy-blue); }
+.button.quiet:hover { background: var(--mist); color: var(--deep-blue); }
+.linkbutton {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--mercy-blue);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-align: left;
+  cursor: pointer;
+}
+.linkbutton:hover { color: var(--deep-blue); }
+.signup button:focus-visible, .signup input:focus-visible, .signup select:focus-visible,
+.signup textarea:focus-visible, .signup summary:focus-visible { outline: 2px solid var(--mercy-blue); outline-offset: 2px; }
+
+.form h2 { margin-top: 48px; }
+.field { margin: 0 0 16px; }
+.field label { display: block; margin-bottom: 5px; font-size: 0.92rem; font-weight: 600; }
+.optional { font-weight: 400; color: var(--slate); }
+.field input, .field textarea, .field select, .signup .fin-table input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--water-blue);
+  border-radius: 6px;
+  background: var(--white);
+  font: inherit;
+  color: var(--ink);
+}
+.field textarea { display: block; resize: vertical; }
+.field .hint { display: block; margin-top: 5px; font-size: 0.86rem; line-height: 1.45; color: var(--slate); }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+.field-row.three { grid-template-columns: 1.3fr 1fr 1fr; }
+.check { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
+.check input { flex: none; width: 20px; height: 20px; margin: 4px 0 0; accent-color: var(--mercy-blue); }
+.picked { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hairline); }
+.picked li { padding: 12px 2px; border-bottom: 1px solid var(--hairline); }
+.highlights { margin: 0 0 18px; padding: 22px 26px 12px 44px; background: var(--mist); border-radius: 10px; }
+.highlights li { margin: 0 0 0.6em; }
+.fulltext { margin: 0 0 12px; border: 1px solid var(--hairline); border-radius: 10px; }
+.fulltext summary { padding: 12px 18px; font-weight: 600; color: var(--mercy-blue); cursor: pointer; }
+.fulltext .waiver { max-height: 440px; overflow-y: auto; padding: 14px 18px 4px; border-top: 1px solid var(--hairline); font-size: 0.95rem; }
+.fulltext .waiver h3 { margin-top: 20px; font-size: 1.2rem; }
+.fulltext ul.plain { margin: 0; padding: 4px 18px 10px 38px; }
+.accept { margin: 26px 0 0; padding: 18px 20px; border: 2px solid var(--mercy-blue); border-radius: 10px; }
+.form-end { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 30px 0 0; }
+.rows.mine li { align-items: flex-start; }
+.row-actions { display: flex; gap: 18px; font-size: 0.92rem; white-space: nowrap; }
+
+/* Administrator pages */
+.admin-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 20px;
+  margin: 0 0 30px;
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--hairline);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.admin-nav .linkbutton { margin-left: auto; font-weight: 600; }
+.admin-actions { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0 0 10px; font-size: 0.95rem; }
+.signup-admin h2 { margin-top: 48px; font-size: 1.6rem; }
+.signup-admin h2 .count { margin-left: 8px; font-family: var(--font-body); font-size: 0.9rem; font-weight: 400; color: var(--slate); }
+.signup-admin td form, .signup-admin li form { margin: 4px 0 0; }
+.sheet td { height: 42px; }
+.sheet td.box { width: 54px; }
+.sheet td.box::before { content: ""; display: block; width: 18px; height: 18px; border: 1px solid var(--ink); }
+
+@media (max-width: 480px) {
+  .field-row, .field-row.three { grid-template-columns: 1fr; }
+  .session { padding: 16px 16px 6px; }
+  .signup-bar { margin: 0 -20px; padding: 12px 20px; }
+  .highlights { padding: 18px 18px 8px 36px; }
+  .accept { padding: 14px 14px; }
+}
+@media print {
+  .admin-nav, .signup-bar, body:has(.signup-admin) .masthead, body:has(.signup-admin) .site-footer { display: none; }
+}
+
 /* Footer */
 
 .site-footer {

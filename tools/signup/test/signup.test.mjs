@@ -1,0 +1,386 @@
+// Tests for the volunteer sign-up. Run from the repo root:
+//
+//     node --test tools/signup/test/
+//
+// Nothing to install: they use Node's built-in test runner and SQLite (Node 22.5 or later).
+// Every name and address below is made up.
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import worker, { daily } from "../src/worker.js";
+import { WAIVER, waiverText } from "../src/waiver.js";
+import { sha256, wallToMoment, csv } from "../src/lib.js";
+import { waiverPage } from "../make-waiver.mjs";
+import { makeD1 } from "./d1.mjs";
+
+const PASSWORD = "a-long-test-password";
+const ORIGIN = "https://volunteer.example.test";
+
+// A fresh, empty sign-up with its own database and a clock the test can move.
+function start(extra = {}) {
+  const env = { DB: makeD1(), SITE: "https://example.test", ORIGIN, TIMEZONE: "America/Chicago", ADMIN_PASSWORD: PASSWORD, NOW: "2030-03-01T15:00:00Z", ...extra };
+  const waiting = [];
+  const ctx = { waitUntil: (p) => waiting.push(p) };
+  const app = {
+    env,
+    cookie: "",
+    setNow(iso) { env.NOW = iso; },
+    later(seconds) { env.NOW = new Date(new Date(env.NOW).getTime() + seconds * 1000).toISOString(); },
+    async call(method, path, form) {
+      const headers = { "CF-Connecting-IP": "203.0.113.7", "User-Agent": "test" };
+      if (app.cookie) headers.Cookie = app.cookie;
+      let body;
+      if (form) {
+        headers["Content-Type"] = "application/x-www-form-urlencoded";
+        headers.Origin = ORIGIN;
+        body = new URLSearchParams(Array.isArray(form) ? form : Object.entries(form)).toString();
+      }
+      const res = await worker.fetch(new Request(ORIGIN + path, { method, headers, body, redirect: "manual" }), env, ctx);
+      await Promise.all(waiting.splice(0));
+      const text = await res.text();
+      assert.ok(!/<script/i.test(text), "no page may contain a script");
+      return { status: res.status, text, location: res.headers.get("Location"), headers: res.headers };
+    },
+    get: (path) => app.call("GET", path),
+    post: (path, form) => app.call("POST", path, form),
+    async login() {
+      const res = await app.post("/admin/login", { password: PASSWORD });
+      assert.equal(res.status, 303);
+      app.cookie = res.headers.get("Set-Cookie").split(";")[0];
+      app.csrf = (await app.get("/admin")).text.match(/name="csrf" value="([^"]+)"/)[1];
+    },
+    // Add a date as the administrator and return the id of its first spot.
+    async addDate(fields = {}) {
+      if (!app.cookie) await app.login();
+      const res = await app.post("/admin/sessions", { csrf: app.csrf, date: "2030-03-09", start_time: "07:00", end_time: "10:00", title: "Saturday morning outreach", place: "", details: "", slots: "Volunteer | 3", repeat_count: "0", repeat_every: "1", ...fields });
+      assert.equal(res.status, 303, res.text);
+      return env.DB.sqlite.prepare("SELECT id FROM slots ORDER BY id DESC LIMIT 1").get().id;
+    },
+    // Fill in the public form like a person would: open it, wait, send it.
+    async signUp(slots, fields = {}) {
+      const ids = [].concat(slots);
+      const formPage = await app.get("/signup?" + ids.map((i) => "slot=" + i).join("&"));
+      const t = (formPage.text.match(/name="t" value="([^"]+)"/) || [])[1] || "";
+      app.later(30);
+      const person = { first_name: "Maria", last_name: "Sample", email: "maria@example.test", phone: "612-555-0100", show_name: "1", accept: WAIVER.version, ...fields };
+      const pairs = [...ids.map((i) => ["slot", String(i)]), ["t", t], ...Object.entries(person).filter(([, v]) => v !== null)];
+      return app.post("/signup", pairs);
+    },
+    rows: (sql, ...params) => env.DB.sqlite.prepare(sql).all(...params),
+  };
+  return app;
+}
+
+test("an empty schedule says so, and pages carry the security headers", async () => {
+  const app = start();
+  const res = await app.get("/");
+  assert.equal(res.status, 200);
+  assert.match(res.text, /No dates are posted right now/);
+  assert.match(res.headers.get("Content-Security-Policy"), /default-src 'none'/);
+  assert.equal(res.headers.get("Referrer-Policy"), "no-referrer");
+  assert.equal(res.headers.get("Set-Cookie"), null, "the public gets no cookie");
+});
+
+test("the administrator area is closed without the password", async () => {
+  const app = start();
+  assert.equal((await app.get("/admin")).location, "/admin/login");
+  assert.equal((await app.get("/admin/export.csv")).location, "/admin/login");
+  assert.equal((await app.post("/admin/login", { password: "wrong-password-here" })).status, 401);
+  app.cookie = "mwo_admin=99999999999999.forged";
+  assert.equal((await app.get("/admin")).location, "/admin/login");
+  const unset = start({ ADMIN_PASSWORD: undefined });
+  assert.match((await unset.get("/admin/login")).text, /has not been set/);
+  assert.equal((await unset.post("/admin/login", { password: "" })).status, 503);
+});
+
+test("guessing the password is slowed down", async () => {
+  const app = start();
+  let last;
+  for (let i = 0; i < 9; i++) last = await app.post("/admin/login", { password: "guess-number-" + i });
+  assert.equal(last.status, 429);
+  assert.equal((await app.post("/admin/login", { password: PASSWORD })).status, 429, "even the right one waits");
+});
+
+test("an administrator's change needs the form's own token", async () => {
+  const app = start();
+  await app.login();
+  const res = await app.post("/admin/sessions", { csrf: "wrong", date: "2030-03-09", start_time: "07:00", end_time: "10:00", title: "x", slots: "Volunteer | 3" });
+  assert.equal(res.status, 403);
+  assert.equal(app.rows("SELECT * FROM sessions").length, 0);
+});
+
+test("adding a date, with repeats, puts it on the public schedule", async () => {
+  const app = start();
+  await app.addDate({ repeat_count: "2", repeat_every: "2", slots: "Volunteer | 8\nDriver | 2", place: "Front door", details: "Dress warmly." });
+  assert.deepEqual(app.rows("SELECT date FROM sessions ORDER BY date").map((r) => r.date), ["2030-03-09", "2030-03-23", "2030-04-06"]);
+  assert.equal(app.rows("SELECT * FROM slots").length, 6);
+  const page = (await app.get("/")).text;
+  assert.match(page, /Saturday, March 9, 2030/);
+  assert.match(page, /7:00 – 10:00 a\.m\. · Front door/);
+  assert.match(page, /0 of 8 spots filled/);
+  assert.match(page, /Driver/);
+  assert.match(page, /Dress warmly\./);
+});
+
+test("a bad date form is refused with plain reasons", async () => {
+  const app = start();
+  await app.login();
+  const res = await app.post("/admin/sessions", { csrf: app.csrf, date: "2030-02-30", start_time: "10:00", end_time: "07:00", title: "", slots: "Volunteer, ten" });
+  assert.equal(res.status, 422);
+  assert.match(res.text, /Give the date/);
+  assert.match(res.text, /Say what it is/);
+  assert.match(res.text, /is not a name, a bar and a number/);
+  assert.equal(app.rows("SELECT * FROM sessions").length, 0);
+});
+
+test("signing up records the person, the spot and the waiver they accepted", async () => {
+  const app = start();
+  const slot = await app.addDate();
+  const form = (await app.get("/signup?slot=" + slot)).text;
+  assert.match(form, /type="checkbox" name="accept" value="[^"]+" required>/, "the waiver box is required and starts unticked");
+  assert.ok(!/name="accept"[^>]*checked/.test(form));
+  assert.ok(form.includes(WAIVER.highlights[0].replace(/’/g, "&#39;")));
+  assert.match(form, /Read the full waiver here/);
+  assert.match(form, /INCLUDING CLAIMS ARISING FROM THE ORDINARY NEGLIGENCE/);
+
+  const res = await app.signUp(slot, { emergency_name: "Pat Sample", emergency_phone: "612-555-0101", note: "First time" });
+  assert.equal(res.status, 303, res.text);
+  assert.match(res.location, /^\/my\/[A-Za-z0-9_-]{24}\?new=1$/);
+
+  const [reg] = app.rows("SELECT * FROM registrations");
+  assert.equal(reg.first_name, "Maria");
+  assert.equal(reg.waiver_method, "online");
+  assert.equal(reg.waiver_version, WAIVER.version);
+  assert.equal(reg.waiver_statement, WAIVER.accept);
+  assert.equal(reg.waiver_accepted_at, app.env.NOW);
+  assert.equal(reg.ip, "203.0.113.7");
+  const [stored] = app.rows("SELECT * FROM waivers");
+  assert.equal(stored.text, waiverText());
+  assert.equal(stored.sha256, await sha256(waiverText()));
+  assert.equal(app.rows("SELECT * FROM signups WHERE status = 'active'").length, 1);
+
+  const schedule = (await app.get("/")).text;
+  assert.match(schedule, /1 of 3 spots filled/);
+  assert.match(schedule, /Maria S\./);
+  assert.ok(!schedule.includes("Sample") && !schedule.includes("maria@") && !schedule.includes("555-0100"), "only a first name and initial are public");
+
+  const mine = (await app.get(res.location)).text;
+  assert.match(mine, /You’re signed up/);
+  assert.match(mine, /Saturday, March 9, 2030/);
+  assert.match(mine, new RegExp("version " + WAIVER.version));
+  const copy = await app.get("/waiver/" + WAIVER.version);
+  assert.ok(copy.text.includes("9. Term of Agreement"));
+});
+
+test("no one is signed up without accepting the waiver, or with half a form", async () => {
+  const app = start();
+  const slot = await app.addDate();
+  let res = await app.signUp(slot, { accept: null });
+  assert.equal(res.status, 422);
+  assert.match(res.text, /Tick the box to accept the waiver/);
+  assert.match(res.text, /value="Maria"/, "what was typed is kept");
+  res = await app.signUp(slot, { accept: "2020-01-01" });
+  assert.match(res.text, /waiver has been updated/);
+  res = await app.signUp(slot, { email: "not-an-address", phone: "12", last_name: "" });
+  assert.match(res.text, /Give an email address/);
+  assert.match(res.text, /Give a mobile phone number/);
+  assert.match(res.text, /Give your last name/);
+  assert.equal(app.rows("SELECT * FROM registrations").length, 0);
+  assert.equal(app.rows("SELECT * FROM signups").length, 0);
+});
+
+test("a volunteer can ask not to be named, and what they type cannot break the page", async () => {
+  const app = start();
+  const slot = await app.addDate();
+  await app.signUp(slot, { show_name: null });
+  await app.signUp(slot, { first_name: "<b>Al", last_name: "\"O'Neil", email: "al@example.test" });
+  const page = (await app.get("/")).text;
+  assert.match(page, /Volunteer, &lt;b&gt;Al &quot;\./);
+  assert.ok(!page.includes("<b>Al"));
+  await app.login();
+  const roster = (await app.get("/admin/sessions/1")).text;
+  assert.match(roster, /listed as Volunteer/);
+  assert.ok(roster.includes("&lt;b&gt;Al &quot;O&#39;Neil"));
+});
+
+test("a full spot takes no one else, and the same person cannot take a spot twice", async () => {
+  const app = start();
+  const slot = await app.addDate({ slots: "Volunteer | 1" });
+  let res = await app.signUp(slot);
+  assert.equal(res.status, 303);
+  assert.match((await app.get("/")).text, /Full \(1 of 1\)/);
+  assert.equal((await app.get("/signup?slot=" + slot)).location, "/?m=gone");
+  res = await app.signUp(slot, { email: "second@example.test" });
+  assert.equal(res.location, "/?m=gone");
+  assert.equal(app.rows("SELECT * FROM signups").length, 1);
+  assert.equal(app.rows("SELECT * FROM registrations").length, 1);
+
+  const roomy = await app.addDate({ date: "2030-03-16", slots: "Volunteer | 5" });
+  assert.equal((await app.signUp(roomy)).status, 303);
+  res = await app.signUp(roomy, { email: "MARIA@example.test" });
+  assert.equal(res.status, 422);
+  assert.match(res.text, /already signed up for Saturday, March 16, 2030/);
+});
+
+test("two people sending the form at the same moment cannot both take the last spot", async () => {
+  const app = start();
+  const slot = await app.addDate({ slots: "Volunteer | 1" });
+  const page = (await app.get("/signup?slot=" + slot)).text;
+  const t = page.match(/name="t" value="([^"]+)"/)[1];
+  app.later(30);
+  const person = (email) => [["slot", String(slot)], ["t", t], ["first_name", "A"], ["last_name", "B"], ["email", email], ["phone", "612-555-0100"], ["accept", WAIVER.version]];
+  const [a, b] = await Promise.all([app.post("/signup", person("one@example.test")), app.post("/signup", person("two@example.test"))]);
+  assert.equal(app.rows("SELECT * FROM signups WHERE status = 'active'").length, 1);
+  assert.equal(app.rows("SELECT * FROM registrations").length, 1, "the one who missed leaves nothing behind");
+  assert.equal([a.status, b.status].filter((s) => s === 303).length >= 1, true);
+});
+
+test("one form can take several dates; a volunteer can cancel one from their private link", async () => {
+  const app = start();
+  const first = await app.addDate();
+  const second = await app.addDate({ date: "2030-03-16" });
+  const res = await app.signUp([first, second]);
+  const link = res.location.split("?")[0];
+  assert.equal(app.rows("SELECT * FROM signups WHERE status = 'active'").length, 2);
+  const mine = (await app.get(link)).text;
+  const cancel = mine.match(/href="(\/my\/[^"]+\/cancel\/\d+)"/)[1];
+  assert.match((await app.get(cancel)).text, /Cancel this date\?/);
+  assert.equal(app.rows("SELECT * FROM signups WHERE status = 'active'").length, 2, "looking at the question cancels nothing");
+  assert.equal((await app.post(cancel, {})).location, link + "?cancelled=1");
+  assert.equal(app.rows("SELECT * FROM signups WHERE status = 'active'").length, 1);
+  assert.match((await app.get("/")).text, /0 of 3 spots filled/);
+  assert.equal((await app.get("/my/AAAAAAAAAAAAAAAAAAAAAAAA")).status, 404);
+});
+
+test("forms sent by programs are turned away", async () => {
+  const app = start();
+  const slot = await app.addDate();
+  const page = (await app.get("/signup?slot=" + slot)).text;
+  const t = page.match(/name="t" value="([^"]+)"/)[1];
+  const person = { slot: String(slot), first_name: "A", last_name: "B", email: "a@example.test", phone: "612-555-0100", accept: WAIVER.version };
+  assert.equal((await app.post("/signup", { ...person, t })).status, 422, "sent the instant it was shown");
+  app.later(30);
+  assert.equal((await app.post("/signup", { ...person, t, website: "http://spam.example" })).status, 400, "filled the hidden box");
+  assert.equal((await app.post("/signup", { ...person, t: "1.forged" })).status, 422);
+  assert.equal(app.rows("SELECT * FROM registrations").length, 0);
+  assert.equal((await app.post("/signup", { ...person, t })).status, 303, "a person, after a pause, gets through");
+  let last;
+  for (let i = 0; i < 40; i++) last = await app.post("/signup", { ...person, t });
+  assert.equal(last.status, 429);
+});
+
+test("sign-up closes when a date starts, and past dates leave the schedule", async () => {
+  const app = start();
+  const slot = await app.addDate();
+  app.setNow(wallToMoment("America/Chicago", "2030-03-09", "07:30").toISOString());
+  let page = (await app.get("/")).text;
+  assert.match(page, /Under way/);
+  assert.ok(!page.includes('name="slot"'));
+  assert.equal((await app.get("/signup?slot=" + slot)).location, "/?m=gone");
+  app.setNow(wallToMoment("America/Chicago", "2030-03-09", "10:01").toISOString());
+  page = (await app.get("/")).text;
+  assert.match(page, /No dates are posted right now/);
+  assert.equal((await app.get("/admin/past")).location, "/admin/login", "the log-in lasts twelve hours, not days");
+  await app.login();
+  assert.match((await app.get("/admin/past")).text, /Sat, Mar 9, 2030/);
+});
+
+test("the administrator can close, cancel, change and delete a date", async () => {
+  const app = start();
+  const slot = await app.addDate();
+  await app.post("/admin/sessions/1/status", { csrf: app.csrf, status: "closed" });
+  assert.match((await app.get("/")).text, /Sign-up closed/);
+  assert.equal((await app.get("/signup?slot=" + slot)).location, "/?m=gone");
+  await app.post("/admin/sessions/1/status", { csrf: app.csrf, status: "open" });
+  await app.signUp(slot);
+  await app.post("/admin/sessions/1/status", { csrf: app.csrf, status: "cancelled" });
+  assert.match((await app.get("/")).text, /Cancelled/);
+  assert.equal((await app.post("/admin/sessions/1/delete", { csrf: app.csrf })).status, 409, "a date with sign-ups is never deleted");
+
+  const res = await app.post("/admin/sessions/1", { csrf: app.csrf, date: "2030-03-10", start_time: "08:00", end_time: "11:00", title: "Sunday outreach", place: "", details: "", ["slot_name_" + slot]: "Helper", ["slot_cap_" + slot]: "6", slots: "Driver | 2" });
+  assert.equal(res.location, "/admin/sessions/1?m=saved");
+  assert.deepEqual(app.rows("SELECT name, capacity FROM slots ORDER BY id").map((r) => [r.name, r.capacity]), [["Helper", 6], ["Driver", 2]]);
+  assert.equal(app.rows("SELECT date FROM sessions")[0].date, "2030-03-10");
+
+  await app.addDate({ date: "2030-04-01" });
+  assert.equal((await app.post("/admin/sessions/2/delete", { csrf: app.csrf })).location, "/admin?m=deleted");
+  assert.equal(app.rows("SELECT * FROM sessions").length, 1);
+});
+
+test("the roster shows private details only to the administrator, with waiver status", async () => {
+  const app = start();
+  const slot = await app.addDate();
+  await app.signUp(slot);
+  await app.post("/admin/sessions/1/add", { csrf: app.csrf, first_name: "Jo", last_name: "Walker", email: "", phone: "", slot_id: String(slot), waiver: "none", show_name: "1" });
+  let roster = (await app.get("/admin/sessions/1")).text;
+  assert.match(roster, /maria@example\.test/);
+  assert.match(roster, /Online, version/);
+  assert.match(roster, /None on file/);
+  assert.match((await app.get("/admin/sessions/1/print")).text, /NEEDED/);
+  const reg = app.rows("SELECT id FROM registrations WHERE first_name = 'Jo'")[0].id;
+  await app.post(`/admin/registrations/${reg}/paper`, { csrf: app.csrf, back: "1" });
+  roster = (await app.get("/admin/sessions/1")).text;
+  assert.match(roster, /Paper, on file/);
+  assert.match((await app.get("/")).text, /Maria S\., Jo W\./);
+
+  const signup = app.rows("SELECT id FROM signups ORDER BY id DESC")[0].id;
+  await app.post(`/admin/signups/${signup}/remove`, { csrf: app.csrf });
+  assert.match((await app.get("/")).text, /1 of 3 spots filled/);
+  await app.post(`/admin/signups/${signup}/restore`, { csrf: app.csrf });
+  assert.match((await app.get("/")).text, /2 of 3 spots filled/);
+
+  const file = await app.get("/admin/sessions/1.csv");
+  assert.match(file.headers.get("Content-Type"), /text\/csv/);
+  assert.match(file.text, /2030-03-09,07:00,10:00,Saturday morning outreach,Volunteer,Maria,Sample,maria@example\.test/);
+  assert.match((await app.get("/admin/export.csv")).text, /Jo,Walker/);
+  const log = (await app.get("/admin/log")).text;
+  assert.match(log, /Signed up/);
+  assert.match(log, /Marked a paper waiver received/);
+});
+
+test("a spreadsheet never runs a volunteer's note as a formula", () => {
+  assert.equal(csv([["=HYPERLINK(1)", 'say "hi"', "a,b"]]), "'=HYPERLINK(1),\"say \"\"hi\"\"\",\"a,b\"\r\n");
+});
+
+test("the calendar file gives the right moment in Central time, winter and summer", async () => {
+  const app = start();
+  await app.addDate({ date: "2030-01-12" });
+  await app.addDate({ date: "2030-07-13" });
+  const winter = (await app.get("/calendar/1.ics")).text;
+  assert.match(winter, /DTSTART:20300112T130000Z/);
+  assert.match(winter, /DTEND:20300112T160000Z/);
+  assert.match((await app.get("/calendar/2.ics")).text, /DTSTART:20300713T120000Z/);
+  assert.match(winter, /SUMMARY:Mercy Works Outreach: Saturday morning outreach/);
+});
+
+test("email is sent only when it is switched on, and reminders go once", async () => {
+  const sent = [];
+  const EMAIL = { send: async (m) => { sent.push(m); return { messageId: "x" }; } };
+  const off = start({ EMAIL, EMAIL_FROM: "info@example.test", NOTIFY_TO: "director@example.test" });
+  let slot = await off.addDate();
+  await off.signUp(slot);
+  assert.deepEqual(sent.map((m) => m.to), ["director@example.test"], "the directors are told; the volunteer is not emailed");
+  assert.ok(!sent[0].text.includes("maria@") && !sent[0].text.includes("Sample"));
+
+  sent.length = 0;
+  const on = start({ EMAIL, EMAIL_FROM: "info@example.test", EMAIL_VOLUNTEERS: "on" });
+  slot = await on.addDate();
+  const res = await on.signUp(slot);
+  assert.match(res.location, /&e=1/);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].to, "maria@example.test");
+  assert.ok(sent[0].text.includes(ORIGIN + res.location.split("?")[0]));
+  sent.length = 0;
+  on.setNow(wallToMoment("America/Chicago", "2030-03-07", "09:00").toISOString());
+  assert.equal(await daily(on.env), 1);
+  assert.match(sent[0].subject, /Reminder: Sat, Mar 9, 2030/);
+  assert.equal(await daily(on.env), 0, "no second reminder");
+});
+
+test("the waiver page on the site is exactly what waiver.js makes", () => {
+  const onDisk = readFileSync(new URL("../../../volunteer/waiver/index.html", import.meta.url), "utf8");
+  assert.equal(onDisk, waiverPage(), "run: node tools/signup/make-waiver.mjs");
+  assert.ok(onDisk.includes(WAIVER.accept.replace(/&/g, "&amp;")));
+  assert.match(WAIVER.version, /^\d{4}-\d{2}-\d{2}[a-z]?$/);
+});

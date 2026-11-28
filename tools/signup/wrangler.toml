@@ -1,0 +1,43 @@
+# Cloudflare settings for the volunteer sign-up. How to deploy: context.md, section 10.
+# Nothing in this file is secret. The administrator password and the address that is
+# told about new sign-ups are set in Cloudflare as secrets and are never written here.
+
+name = "mercy-volunteer-signup"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+
+# One address only: no *.workers.dev copy and no preview copies.
+workers_dev = false
+preview_urls = false
+
+# Cloudflare makes the DNS record and the certificate for this name by itself.
+[[routes]]
+pattern = "volunteer.mercyworksoutreach.org"
+custom_domain = true
+
+# The database. `wrangler d1 create mercy-volunteers` prints the id to put here.
+[[d1_databases]]
+binding = "DB"
+database_name = "mercy-volunteers"
+database_id = "REPLACE-WITH-THE-ID-FROM-D1-CREATE"
+
+# Once a day at 15:00 UTC (9 or 10 a.m. Central): tidy up, and send reminders if email is on.
+[triggers]
+crons = ["0 15 * * *"]
+
+[vars]
+SITE = "https://mercyworksoutreach.org"
+ORIGIN = "https://volunteer.mercyworksoutreach.org"
+TIMEZONE = "America/Chicago"
+EMAIL_FROM = "info@mercyworksoutreach.org"
+# "on" sends each volunteer a confirmation and a reminder. That needs Cloudflare's
+# Workers Paid plan, so it stays "off" unless Dylan decides otherwise (context.md, section 10).
+EMAIL_VOLUNTEERS = "off"
+
+# Email. Leave this commented out until the domain has been set up for Email Sending in
+# the Cloudflare dashboard; with it off, the sign-up works and simply sends no email.
+# [[send_email]]
+# name = "EMAIL"
+
+[observability]
+enabled = true

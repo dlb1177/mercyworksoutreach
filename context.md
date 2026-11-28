@@ -4,7 +4,7 @@ Read this before making any change to this repo. It is written so that a session
 
 > **This file is public.** The repo is public (GitHub Pages on a free account requires it), so this file is readable by anyone, including at `mercyworksoutreach.org/context.md`. Never put anything private here: no personal phone numbers, home addresses, personal email addresses or bank details, and nothing about other people that they have not agreed to publish.
 
-**Contents:** 0. Start here · 1. The organization · 2. The five tenets · 3. The website · 4. Publishing documents and redaction · 5. The books · 6. Zeffy (online gifts) · 7. Hosting and deploy · 8. Never do · 9. In progress and undecided
+**Contents:** 0. Start here · 1. The organization · 2. The five tenets · 3. The website · 4. Publishing documents and redaction · 5. The books · 6. Zeffy (online gifts) · 7. Hosting and deploy · 8. Never do · 9. In progress and undecided · 10. Volunteer sign-up and waiver
 
 ---
 
@@ -28,6 +28,7 @@ Read this before making any change to this repo. It is written so that a session
 python3 -m unittest tools/test_ledger.py tools/test_zeffy.py    25 tests, should all pass
 python3 tools/ledger.py check                                    should print "check passed"
 python3 tools/ledger.py summary                                  the books at a glance
+node --test tools/signup/test/signup.test.mjs                    20 tests of the volunteer sign-up (needs Node 22.5 or later)
 ```
 Without `Books/`, `check` also prints one warning that donor names could not be checked against opt-ins. That is expected.
 
@@ -103,10 +104,10 @@ In priority order, most important first. The site lists them in this order. The 
 ## 3. The website
 
 ### Rules
-- **Plain HTML and CSS only.** No frameworks, no build step, no npm, no static-site generator. Every page is a hand-editable `.html` file. Why: tenet 3, simple over complex. **One exception:** `tools/ledger.py` writes the pages under `financials/` and `inventory/`, and that output is committed, so GitHub Pages still serves plain static files. Never edit those generated pages by hand (each says so in a comment at the top).
-- **No JavaScript** unless a feature truly cannot work without it. There is none today. The General Ledger can be sorted and filtered with HTML and CSS alone (section 5), so it did not need any.
+- **Plain HTML and CSS only.** No frameworks, no build step, no npm, no static-site generator. Every page is a hand-editable `.html` file. Why: tenet 3, simple over complex. **One exception:** `tools/ledger.py` writes the pages under `financials/` and `inventory/`, and that output is committed, so GitHub Pages still serves plain static files. Never edit those generated pages by hand (each says so in a comment at the top). **A second exception, at Dylan's request (Nov 28, 2026):** the volunteer waiver page is written by `tools/signup/make-waiver.mjs`, and the volunteer sign-up is a small program that runs at Cloudflare (section 10).
+- **No JavaScript in the browser** unless a feature truly cannot work without it. There is none today, on the site or on the sign-up: the sign-up's program runs on Cloudflare's side and sends visitors plain HTML with links and ordinary forms. The General Ledger can be sorted and filtered with HTML and CSS alone (section 5), so it did not need any.
 - **No tracking, analytics, cookies, ads, pop-ups, or third-party scripts, fonts or embeds.** A plain link to another site is fine. This is why the fonts are self-hosted and the map is a static image. **One exception, at Dylan's request (Nov 21 and 23, 2026):** Zeffy's giving forms and progress bars are shown in frames on the Support page (see Support below), so that page, and only that page, loads content from zeffy.com for every visitor. They are plain frames: no script of Zeffy's runs in our own pages.
-- **Free hosting only:** GitHub Pages. No paid services.
+- **Free hosting only:** GitHub Pages for the site, and Cloudflare's free plan for the volunteer sign-up (section 10). No paid services.
 - **Honest copy:** short, factual, warm. No marketing language and nothing that is not true yet.
 - **Accessible and fast:** semantic HTML, good contrast, works on phones, light-only (no dark mode). Check a change at a desktop width and at about 390 px.
 
@@ -131,11 +132,13 @@ In priority order, most important first. The site lists them in this order. The 
 /links/index.html           Only forwards the old /links/ address to /info/
 /documents/index.html       Only forwards the old /documents/ address to /info/
 /documents/                 Published PDFs: articles-of-incorporation.pdf, board-actions/, tax/, volunteer/
+/volunteer/waiver/index.html   Volunteer Waiver, in full, with the button to the signable PDF   (opened from Info; generated, section 10)
 /impact/distribution-log.csv   One row per outreach (no page of its own yet; each outreach shows on the Inventory page beside the kits given out)
 /style.css                  The one stylesheet shared by every page
 /logo.svg, /fonts/, favicons, site.webmanifest, open-graph-share-image-1200x630.png
-/tools/                     ledger.py, zeffy.py, their tests and fixtures, and mac/ (helper scripts)
+/tools/                     ledger.py, zeffy.py, their tests and fixtures, mac/ (helper scripts), and signup/ (section 10)
 ```
+The volunteer sign-up itself is not a file in this list: it is served at `volunteer.mercyworksoutreach.org` by the program in `tools/signup/` once that is deployed (section 10).
 **To add a page:** copy an existing one of the same kind (for a list page, `tax-documents/index.html`) and keep its `<head>`, masthead and footer exactly. Every page has the same masthead (logo, tagline, menu) and the same full-width Mist footer with the name, "A Minnesota nonprofit corporation · EIN 43-3046884", the address and the copyright line.
 
 **Menu on every page:** Home, Info, Contact, Support. "Support" is a solid blue pill to set it apart. The current page's item has `aria-current="page"`; on pages opened from Info, the Info item has `aria-current="true"` (both are underlined). The ledger spec asked for a "Financials" menu item; Dylan chose to reach the ledger from Info instead, so the menu stays at four items. "Info" was called "Links" until Nov 20, 2026.
@@ -157,7 +160,7 @@ In priority order, most important first. The site lists them in this order. The 
 #### Info
 No visible page heading (a visually hidden `<h1>`); it opens with the "New and still forming" notice (an inline SVG warning triangle in Mercy Blue, not an emoji). Then four sections, in this order:
 1. **Impact:** Impact Updates and Newsletters, both placeholders, with a note that updates will give basic data on goods delivered and people served.
-2. **Volunteer Resources:** Orientation Video (placeholder); Volunteer Sign-Up and Volunteer Schedule, which both link to a **legacy SignUpGenius page** that predates the organization; What a Volunteer Day Looks Like (placeholder); Participant Waiver (placeholder); Distribution Log Form (a fillable PDF, section 5). Keep the note saying the SignUpGenius volunteers are not affiliated with Mercy Works Outreach until those links are replaced with the organization's own sign-up.
+2. **Volunteer Resources:** Orientation Video (placeholder); Volunteer Sign-Up and Volunteer Schedule, which both link to a **legacy SignUpGenius page** that predates the organization; What a Volunteer Day Looks Like (placeholder); Volunteer Waiver (the page at `/volunteer/waiver/`, marked "Working draft" until the board adopts it; the row was called "Participant Waiver" while it was a placeholder); Distribution Log Form (a fillable PDF, section 5). Keep the note saying the SignUpGenius volunteers are not affiliated with Mercy Works Outreach until those links are replaced with the organization's own sign-up. **The organization's own sign-up is built but not yet deployed (section 10). When it is live, point both links at it and remove the note.**
 3. **Finance:** Financial Ledger, Inventory, Quarterly Financial Reports (placeholder), Tax Documents.
 4. **Governance** (called "Documents" until Nov 20, 2026): Articles of Incorporation, Bylaws (placeholder), Guiding Principles (placeholder), Organization Policies (placeholder), Current Board Leadership, Board Actions and Meeting Minutes. Names only, no descriptions.
 
@@ -467,6 +470,7 @@ python3 tools/zeffy.py enter <fingerprint> "<label>"       enter a waiting onlin
 - **Custom domain:** `mercyworksoutreach.org`, registered at Cloudflare, connected through the `CNAME` file in the repo root. "Enforce HTTPS" is on; GitHub renews the certificate.
 - **DNS at Cloudflare:** four A records for `@` to `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`, and a CNAME for `www` to `dlb1177.github.io`. **They must stay "DNS only" (grey cloud), not proxied,** or GitHub cannot issue the certificate.
 - **To deploy:** commit and push to `main`. The site is live in about a minute.
+- **The volunteer sign-up is hosted separately,** on Cloudflare (a Worker and a D1 database) at `volunteer.mercyworksoutreach.org`. A push to `main` does **not** deploy it; section 10 says how. It does not touch the records above: Cloudflare adds its own record for the `volunteer` name.
 - **To confirm a deploy:** `gh api repos/dlb1177/mercyworksoutreach/pages/builds/latest --jq '.status+" "+.commit'` shows `built` and the commit. The CDN caches pages for about ten minutes, so check the live site with a throwaway query string, such as `curl -s "https://mercyworksoutreach.org/info/?v=123"`.
 - **Do not change the Pages custom-domain setting unless something is broken.** Saving it through GitHub's settings or API makes GitHub commit to `CNAME` on the remote, and the next push needs `git pull --rebase origin main` first.
 - Because the whole repo is served, everything in it is public at its path, including this file, `CLAUDE.md` and `tools/`.
@@ -491,12 +495,24 @@ python3 tools/zeffy.py enter <fingerprint> "<label>"       enter a waiting onlin
 14. **Never publish where stock is stored.**
 15. **Never rewrite git history or force-push** without Dylan's explicit say-so (see section 9).
 16. **Never put private details in this file or in `CLAUDE.md`.** Both are public.
+17. **Never write a volunteer's name, email address or phone number to any file in the repo,** including test data, seed files and screenshots. Volunteers' details live in the Cloudflare database only. Tests and previews use made-up people.
+18. **Never change the words of the waiver without giving it a new version,** and never edit `volunteer/waiver/index.html` by hand (section 10). People's acceptances are stored by version.
+19. **Never add a script, a cookie for the public, or anything loaded from a third party to the sign-up pages,** and never put the administrator password in the repo.
 
 ---
 
 ## 9. In progress and undecided
 
 ### Needs a decision from Dylan
+- **The volunteer sign-up and waiver (built Nov 28, 2026; section 10).** Things he was told that day and has not yet answered:
+  - *The waiver is a working draft.* The document he supplied is headed "Draft for board and legal review" and ends with a note that a Minnesota attorney should review it. The page and the PDF are marked "Working draft, under review by the board". Before the sign-up goes live the board should adopt it; then set `status` to `""` in `tools/signup/src/waiver.js`, run `make-waiver.mjs`, change the Info row's label, and deploy.
+  - *The paper copy's closing words were adapted by Claude.* The source was written for acceptance online only. Section 11 on the PDF ("Acknowledgment and Signature") says the agreement takes effect when signed and applies to the service dates written on it; section 9 still speaks of electronic acceptance. An attorney should look at both.
+  - *The legacy SignUpGenius sign-ups have not been copied.* That page fills itself in with its own scripts and could not be read by the session. He was asked for an export or screenshots; when they come, add the dates and people through the administrator page (people added that way have no waiver on file and are shown as such).
+  - *Email to volunteers is off.* A confirmation and a reminder email to each volunteer need Cloudflare's paid Workers plan (about $5 a month), which the free-hosting rule does not allow. Without it a volunteer gets a private link on the screen and a calendar file. Telling the directors about each sign-up by email is free but is not set up yet (section 10).
+  - *Names on the public schedule* are a first name and last initial, and a volunteer may untick a box to be listed as "Volunteer". SignUpGenius shows names in the same way.
+  - *An emergency contact is asked for but not required.* The waiver draft's administrative note says to collect it.
+  - *The internet address a volunteer signed up from is kept* with the record of their acceptance, as evidence of the electronic signature. The form says so.
+  - *How long to keep the records.* Nothing is ever deleted today. Ask the attorney and the insurer.
 - **The words on the Zeffy form differ from the site.** The campaign description in Zeffy says "ministry in Minneapolis" (the site says rooted in the Catholic faith, in the Twin Cities), lists food last (the site lists it first), says the only other costs are "the minimum administrative fees the law requires" (the site, after JM's question, says the essentials such as fees, insurance and the website), and says gifts made now "would be deductible" if the IRS approves (the site says only that it cannot say). It can only be edited in the Zeffy dashboard. He was told Nov 21, 2026.
 - **The financial statement sent to the Attorney General** ran through Nov 20, 2026 and shows contributions of $1,080.90. The ledger now also shows a $250.00 online gift dated the evening of Nov 20, which was not in it. It does not affect the exemption. He was told and has not replied.
 - **A director's name is in the repo's public git history.** The first version of the ledger, live for about half an hour on Nov 20, 2026, named the donor on the opening rows. Removing it means rewriting history; he was told and has not asked for it.
@@ -525,7 +541,7 @@ python3 tools/zeffy.py enter <fingerprint> "<label>"       enter a waiting onlin
 - **The date the packages were made** was entered as Nov 22, 2026, the day Dylan said they were done. He was asked to say if it was another day.
 
 ### Placeholders on the site, to fill when the thing exists
-Impact Updates; Newsletters; Orientation Video for New Volunteers; What a Volunteer Day Looks Like; Participant Waiver; the organization's own volunteer sign-up and schedule (to replace the legacy SignUpGenius links and their note); Quarterly Financial Reports; Bylaws; Guiding Principles; Organization Policies; Annual Tax Returns; the list of goods we need on the Support page ("Give goods" under Other Ways to Help). An optional `/about/` page with a longer statement of the tenets was once planned; do not build it unless asked.
+Impact Updates; Newsletters; Orientation Video for New Volunteers; What a Volunteer Day Looks Like; the organization's own volunteer sign-up and schedule (built, waiting to be deployed, section 10; then replace the legacy SignUpGenius links and their note); Quarterly Financial Reports; Bylaws; Guiding Principles; Organization Policies; Annual Tax Returns; the list of goods we need on the Support page ("Give goods" under Other Ways to Help). An optional `/about/` page with a longer statement of the tenets was once planned; do not build it unless asked.
 
 ### Small things a new session might trip on
 - The tagline is a trial and may change.
@@ -533,3 +549,73 @@ Impact Updates; Newsletters; Orientation Video for New Volunteers; What a Volunt
 - `tools/mac/` scripts need macOS; `tools/ledger.py`, `tools/zeffy.py` and the tests run anywhere with Python 3.9 or later and git.
 - The daily sync commits to `main` at about 3:56 PM Central, and whenever Dylan starts a run by hand. Pull before starting work in another copy, and expect `git pull --rebase origin main` before a push now and then.
 - The brand kit's own CSS file starts with a Google Fonts `@import`. It is not used and must not be.
+
+---
+
+## 10. Volunteer sign-up and waiver
+
+Built Nov 28, 2026, at Dylan's request: the organization's own sign-up, to replace SignUpGenius, with the waiver accepted as part of signing up. **Status: built and tested on his Mac; not yet deployed to Cloudflare; the Info page still links to the legacy SignUpGenius page.** Update this line when that changes.
+
+### What it is
+- **The waiver** has one source, `tools/signup/src/waiver.js`. From it come the waiver page on the site (`/volunteer/waiver/`), the signable PDF (`/documents/volunteer/volunteer-waiver.pdf`, four pages: Part 1 with signature lines, Part 2 for a parent or guardian), and the words the sign-up shows and stores. The original Word file stays in `Document_Inbox/`; its administrative and legal-review notes are not part of the agreement and are not published.
+- **The sign-up** is a small program (a Cloudflare Worker, `tools/signup/src/`) with a database (Cloudflare D1). It is the first part of the site that has to remember what people type, which a static page cannot do. It is served at `volunteer.mercyworksoutreach.org`, wears the main site's masthead, footer and style sheet (`style.css` holds its rules), and sends no script to the browser.
+- **Why a separate name and not a page of the main site:** the main site is served by GitHub Pages, and its DNS records must stay "DNS only" (section 7), so Cloudflare cannot run a program at `mercyworksoutreach.org/...`. A name of its own leaves the site's hosting untouched.
+
+### What a volunteer sees
+1. **The schedule** (`/`): each upcoming date with its time, meeting place, details, how many spots are filled and who is coming (first name and last initial). They tick one or more dates and choose Continue.
+2. **The form** (`/signup`): name, email, mobile phone, an optional emergency contact and note; the waiver's key points in plain words; the full text in a box that opens on the page; a link to the waiver page; and **a required box, unticked, beside the exact words of the waiver's section 11.** No box, no sign-up. Each adult signs up for themselves, since each accepts the waiver. Anyone under 18 needs Part 2 on paper.
+3. **Their private page** (`/my/<long random link>`): their dates, a calendar file for each, a way to cancel, and the record of the waiver they accepted with a link to its exact text (`/waiver/<version>`). The link is shown once on the screen; without volunteer email it is not sent any other way.
+
+### What an administrator can do (`/admin`, one shared password)
+Add a date, or a run of dates every 1, 2 or 4 weeks; give a date one or more kinds of spot with a number of places ("Volunteer | 10", "Driver | 2"; 0 is no limit); edit, close, reopen, cancel, copy or delete a date (a date that has had sign-ups can be cancelled but never deleted); see each date's roster with contact details, emergency contact, note and **waiver status** (online with version and time, paper on file, or none); add someone by hand; mark a paper waiver received; remove someone and put them back; print a sign-in sheet; start an email to everyone on a date in his own mail program; download a date or everything as a spreadsheet file; and read a log of everything that happened.
+
+### What is stored, and where
+Only in the Cloudflare database, never in this repo: each registration (name, email, phone, emergency contact, note, whether to show the name), the dates it holds, and the waiver record (version, the words beside the box, the time, the internet address and browser). The exact text of every waiver version anyone has accepted is kept in the database and never changed. The public gets no cookie; the only cookie is the administrator's log-in, which lasts 12 hours.
+
+### Guards
+Every value typed by a visitor is escaped before it is shown. A spot is taken in one database step that checks it is still open and not full, so two people cannot take the last place. The same email address cannot hold the same spot twice. Sign-up closes when a date starts. Forms posted by programs are turned away (a hidden box, a signed time stamp, and a limit of 40 posts an hour from one connection). Password guesses are limited to 8 in fifteen minutes. Every administrator change needs a token from the page it was made on. Pages carry a strict Content-Security-Policy and are never cached or passed on as a referrer.
+
+### Files
+```
+tools/signup/src/waiver.js      the waiver's words, version and status; the key points shown on the form
+tools/signup/src/worker.js      the program: every address it answers, the rules, the database work
+tools/signup/src/pages.js       the HTML of every page it shows
+tools/signup/src/lib.js         helpers: safe HTML, dates, tokens, calendar files, spreadsheet files
+tools/signup/schema.sql         the database tables (safe to run again)
+tools/signup/wrangler.toml      Cloudflare settings: the name, the address, the database, the daily timer
+tools/signup/make-waiver.mjs    writes the waiver page and the signable PDF from waiver.js
+tools/signup/dev.mjs            runs the sign-up on this computer with made-up dates, to look at it
+tools/signup/test/              20 tests, and a stand-in database for them
+```
+No packages are installed and there is no `package.json`: the code is plain JavaScript, the tests use Node's own test runner and SQLite, and Cloudflare's command-line tool is run with `npx wrangler` when needed.
+
+### To change the waiver
+1. Edit the words in `tools/signup/src/waiver.js` and **give it a new `version`** (the date of the new text; add a letter for a second one the same day). Check that `highlights` still says what the sections say.
+2. `node tools/signup/make-waiver.mjs` (needs a Chromium browser for the PDF, as the Distribution Log form does), then look at the page and every page of the PDF.
+3. `node --test tools/signup/test/signup.test.mjs`. One test fails if the page on disk is not what `waiver.js` makes.
+4. Commit and push (the site), **and deploy the sign-up** (below), so all three copies change together. Earlier acceptances keep their own version and text.
+
+### To deploy (first time)
+From `tools/signup/`, on Dylan's Mac. Everything is on Cloudflare's free plan.
+1. `npx wrangler login`: a browser window opens; he allows it. (As of Nov 28, 2026 this Mac was not logged in.)
+2. `npx wrangler d1 create mercy-volunteers`, and put the `database_id` it prints into `wrangler.toml` (the id is not a secret).
+3. `npx wrangler d1 execute mercy-volunteers --remote --file=schema.sql`
+4. `npx wrangler deploy`. Cloudflare makes the `volunteer` DNS record and its certificate by itself.
+5. `npx wrangler secret put ADMIN_PASSWORD`: **Dylan types the password himself** (12 characters or more; the administrator page stays shut until it is set). It is never written to a file or said in a chat.
+6. Open `https://volunteer.mercyworksoutreach.org/admin`, log in, add the dates, and try a sign-up from a phone.
+7. Then change the two Info links, remove the SignUpGenius note, and update this section, section 3 and section 9.
+
+**Later deploys** are step 4 alone. A change to `schema.sql` also needs step 3.
+
+### Email (optional, not set up)
+- **To the directors, free:** in the Cloudflare dashboard, set the domain up for Email Sending; uncomment `[[send_email]]` in `wrangler.toml`; `npx wrangler secret put NOTIFY_TO` with an address that is already a verified destination in Email Routing (typed by Dylan, never written here); deploy. Each sign-up and cancellation then sends one short message with a first name and last initial and the date.
+- **To volunteers (a confirmation with their private link, and a reminder two days before):** the same, plus `EMAIL_VOLUNTEERS = "on"`. On the free plan Cloudflare delivers only to verified addresses, so this needs the Workers Paid plan. Not turned on; see section 9. Email Sending was in beta when this was written (Cloudflare's documentation, read Nov 28, 2026), and neither kind of email has been tried against the real service.
+
+### Looking after it
+- **Cost and limits:** $0. The free plan allows 100,000 requests and 100,000 database writes a day, far beyond a volunteer sheet.
+- **Back up:** every so often, and before any change to the database, use "Download all" on the administrator page and keep the file with the private records on the Mac (never in the repo).
+- **A lost private link:** the volunteer writes to the info@ address; an administrator can remove their spot or add them again.
+- **To change the password:** step 5 again. Everyone logged in is logged out.
+- **To look at it without deploying:** `node tools/signup/dev.mjs`, then `http://localhost:8788`. (Written Nov 28, 2026 but not yet run: the session that wrote it was not allowed to start a local server, and looked at the pages as files instead. Try it before relying on it.)
+- **Not built** (SignUpGenius has them; add only if asked): a waiting list for a full spot, swapping spots between volunteers, signing up several people at once (each adult must accept the waiver themselves), and a search of past volunteers.
+- **Checked:** by the tests, and by looking at every page at a desktop width and at 390 px in Chromium, from files, with made-up people. Not yet checked on the real Cloudflare service, in Safari or on a phone.

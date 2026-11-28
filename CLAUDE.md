@@ -20,6 +20,8 @@ python3 tools/ledger.py check      check the books against all 13 rules; writes 
 python3 tools/ledger.py build      check, then rewrite the pages under financials/ and inventory/
 python3 tools/ledger.py summary    the books at a glance
 python3 tools/zeffy.py status      what Zeffy still owes, and anything waiting on a person
+node --test tools/signup/test/signup.test.mjs      the volunteer sign-up's tests (20)
+node tools/signup/make-waiver.mjs  rewrite the waiver page and signable PDF from tools/signup/src/waiver.js
 ```
 
 After any change to a CSV under `financials/`, `inventory/` or `impact/`: `check`, then `build`, then look at the pages.
@@ -27,6 +29,10 @@ After any change to a CSV under `financials/`, `inventory/` or `impact/`: `check
 ## What is not in the repo
 
 `Books/` (private accounting records and donor names), `Formation_Docs/` (unredacted originals), `Document_Inbox/` (where documents arrive) and the brand kit exist only on Dylan's Mac and are git-ignored. Without `Books/`, `check` prints one warning about donor names. That is expected. Nothing else needs it.
+
+## The volunteer sign-up
+
+The sign-up at `volunteer.mercyworksoutreach.org` is a small program on Cloudflare (`tools/signup/`), separate from the static site. A push to `main` does not deploy it. `context.md` section 10 has everything: how it works, how to change the waiver (always with a new version), how to deploy, and what is still undecided. Volunteers' details live only in Cloudflare's database.
 
 ## The daily Zeffy sync
 
@@ -37,6 +43,8 @@ The PDF redaction scripts in `tools/mac/` need macOS. Elsewhere, use another too
 ## Rules
 
 - Plain HTML and CSS only. No frameworks, no JavaScript, no build step, no tracking, no third-party scripts, fonts or embeds. The one exception: `tools/ledger.py` writes the pages under `financials/` and `inventory/`. Never edit those pages by hand.
+- The volunteer sign-up follows the same rule in the browser: its program runs at Cloudflare and sends plain HTML, with no script, no cookie for the public and nothing from a third party. `volunteer/waiver/index.html` is written by `tools/signup/make-waiver.mjs`; never edit it by hand, and never change the waiver's words without a new version.
+- **Never write a volunteer's name, email address or phone number to any file in the repo.** Tests and previews use made-up people.
 - Keep the Berkshire Hathaway–style look: simple, text-first, no frills. Use the brand colors and the self-hosted fonts in `/fonts`. Never load Google Fonts.
 - **Never claim 501(c)(3) status, tax-exempt status or tax-deductibility** until `context.md` says the IRS determination letter has arrived.
 - **Never write a donor's name, email address or home address to any file.** Donor details live in Zeffy only.
