@@ -160,7 +160,7 @@ The volunteer sign-up itself is not a file in this list: it is served at `volunt
 #### Info
 No visible page heading (a visually hidden `<h1>`); it opens with the "New and still forming" notice (an inline SVG warning triangle in Mercy Blue, not an emoji). Then four sections, in this order:
 1. **Impact:** Impact Updates and Newsletters, both placeholders, with a note that updates will give basic data on goods delivered and people served.
-2. **Volunteer Resources:** Orientation Video (placeholder); Volunteer Sign-Up and Volunteer Schedule, which both link to a **legacy SignUpGenius page** that predates the organization; What a Volunteer Day Looks Like (placeholder); Volunteer Waiver (the page at `/volunteer/waiver/`, marked "Working draft" until the board adopts it; the row was called "Participant Waiver" while it was a placeholder); Distribution Log Form (a fillable PDF, section 5). Keep the note saying the SignUpGenius volunteers are not affiliated with Mercy Works Outreach until those links are replaced with the organization's own sign-up. **The organization's own sign-up is built but not yet deployed (section 10). When it is live, point both links at it and remove the note.**
+2. **Volunteer Resources:** Orientation Video (placeholder); Volunteer Sign-Up and Volunteer Schedule, which both link to a **legacy SignUpGenius page** that predates the organization; What a Volunteer Day Looks Like (placeholder); Volunteer Waiver (the page at `/volunteer/waiver/`, marked "Working draft" until the board adopts it; the row was called "Participant Waiver" while it was a placeholder); Distribution Log Form (a fillable PDF, section 5). Keep the note saying the SignUpGenius volunteers are not affiliated with Mercy Works Outreach until those links are replaced with the organization's own sign-up. **The organization's own sign-up is deployed but not yet in use (section 10). When Dylan has set its password, added the dates and tried it, point both links at it and remove the note.**
 3. **Finance:** Financial Ledger, Inventory, Quarterly Financial Reports (placeholder), Tax Documents.
 4. **Governance** (called "Documents" until Nov 20, 2026): Articles of Incorporation, Bylaws (placeholder), Guiding Principles (placeholder), Organization Policies (placeholder), Current Board Leadership, Board Actions and Meeting Minutes. Names only, no descriptions.
 
@@ -541,7 +541,7 @@ python3 tools/zeffy.py enter <fingerprint> "<label>"       enter a waiting onlin
 - **The date the packages were made** was entered as Nov 22, 2026, the day Dylan said they were done. He was asked to say if it was another day.
 
 ### Placeholders on the site, to fill when the thing exists
-Impact Updates; Newsletters; Orientation Video for New Volunteers; What a Volunteer Day Looks Like; the organization's own volunteer sign-up and schedule (built, waiting to be deployed, section 10; then replace the legacy SignUpGenius links and their note); Quarterly Financial Reports; Bylaws; Guiding Principles; Organization Policies; Annual Tax Returns; the list of goods we need on the Support page ("Give goods" under Other Ways to Help). An optional `/about/` page with a longer statement of the tenets was once planned; do not build it unless asked.
+Impact Updates; Newsletters; Orientation Video for New Volunteers; What a Volunteer Day Looks Like; the organization's own volunteer sign-up and schedule (deployed Nov 28, 2026 but not yet linked from Info, section 10; then replace the legacy SignUpGenius links and their note); Quarterly Financial Reports; Bylaws; Guiding Principles; Organization Policies; Annual Tax Returns; the list of goods we need on the Support page ("Give goods" under Other Ways to Help). An optional `/about/` page with a longer statement of the tenets was once planned; do not build it unless asked.
 
 ### Small things a new session might trip on
 - The tagline is a trial and may change.
@@ -554,7 +554,7 @@ Impact Updates; Newsletters; Orientation Video for New Volunteers; What a Volunt
 
 ## 10. Volunteer sign-up and waiver
 
-Built Nov 28, 2026, at Dylan's request: the organization's own sign-up, to replace SignUpGenius, with the waiver accepted as part of signing up. **Status: built and tested on his Mac; not yet deployed to Cloudflare; the Info page still links to the legacy SignUpGenius page.** Update this line when that changes.
+Built Nov 28, 2026, at Dylan's request: the organization's own sign-up, to replace SignUpGenius, with the waiver accepted as part of signing up. **Status (Nov 28, 2026): deployed and answering at `https://volunteer.mercyworksoutreach.org`, with an empty schedule. Still to do before it is in use: Dylan sets the administrator password (step 5 below), adds the dates and tries a sign-up; then the Info page's two links are switched from the legacy SignUpGenius page. The daily timer is not registered yet (see "To deploy").** Update this line when that changes.
 
 ### What it is
 - **The waiver** has one source, `tools/signup/src/waiver.js`. From it come the waiver page on the site (`/volunteer/waiver/`), the signable PDF (`/documents/volunteer/volunteer-waiver.pdf`, four pages: Part 1 with signature lines, Part 2 for a parent or guardian), and the words the sign-up shows and stores. The original Word file stays in `Document_Inbox/`; its administrative and legal-review notes are not part of the agreement and are not published.
@@ -597,10 +597,10 @@ No packages are installed and there is no `package.json`: the code is plain Java
 
 ### To deploy (first time)
 From `tools/signup/`, on Dylan's Mac. Everything is on Cloudflare's free plan.
-1. `npx wrangler login`: a browser window opens; he allows it. (As of Nov 28, 2026 this Mac was not logged in.)
-2. `npx wrangler d1 create mercy-volunteers`, and put the `database_id` it prints into `wrangler.toml` (the id is not a secret).
-3. `npx wrangler d1 execute mercy-volunteers --remote --file=schema.sql`
-4. `npx wrangler deploy`. Cloudflare makes the `volunteer` DNS record and its certificate by itself.
+1. `npx wrangler login`: a browser window opens; he allows it. (Done Nov 28, 2026. The log-in is kept on the Mac and may need doing again after some weeks.)
+2. `npx wrangler d1 create mercy-volunteers`, and put the `database_id` it prints into `wrangler.toml` (the id is not a secret). (Done Nov 28, 2026. Do not run it again: the database exists.)
+3. `npx wrangler d1 execute mercy-volunteers --remote --file=schema.sql` (Done Nov 28, 2026: eight tables.)
+4. `npx wrangler deploy`. Cloudflare makes the `volunteer` DNS record and its certificate by itself. (Done Nov 28, 2026. **One part failed: the daily timer.** Cloudflare would not register it because the account had never opened the Workers page in the dashboard, which is what gives an account its `workers.dev` name. Once Dylan has opened Workers & Pages in the Cloudflare dashboard once, run `npx wrangler deploy` again and check that the output no longer shows an error about cron schedules. Until then the only thing missed is the daily tidy-up of the short-lived counters; with volunteer email off the timer does nothing else.)
 5. `npx wrangler secret put ADMIN_PASSWORD`: **Dylan types the password himself** (12 characters or more; the administrator page stays shut until it is set). It is never written to a file or said in a chat.
 6. Open `https://volunteer.mercyworksoutreach.org/admin`, log in, add the dates, and try a sign-up from a phone.
 7. Then change the two Info links, remove the SignUpGenius note, and update this section, section 3 and section 9.
@@ -618,4 +618,4 @@ From `tools/signup/`, on Dylan's Mac. Everything is on Cloudflare's free plan.
 - **To change the password:** step 5 again. Everyone logged in is logged out.
 - **To look at it without deploying:** `node tools/signup/dev.mjs`, then `http://localhost:8788`. (Written Nov 28, 2026 but not yet run: the session that wrote it was not allowed to start a local server, and looked at the pages as files instead. Try it before relying on it.)
 - **Not built** (SignUpGenius has them; add only if asked): a waiting list for a full spot, swapping spots between volunteers, signing up several people at once (each adult must accept the waiver themselves), and a search of past volunteers.
-- **Checked:** by the tests, and by looking at every page at a desktop width and at 390 px in Chromium, from files, with made-up people. Not yet checked on the real Cloudflare service, in Safari or on a phone.
+- **Checked:** by the tests, and by looking at every page at a desktop width and at 390 px in Chromium, from files, with made-up people. On the real service (Nov 28, 2026): the empty schedule loads with the site's styles and fonts, the safety headers are sent, no cookie is set, and the administrator page is shut while no password is set. **Not yet checked on the real service: a sign-up from start to finish, the administrator pages, and anything in Safari or on a phone.**

@@ -19,7 +19,7 @@ custom_domain = true
 [[d1_databases]]
 binding = "DB"
 database_name = "mercy-volunteers"
-database_id = "REPLACE-WITH-THE-ID-FROM-D1-CREATE"
+database_id = "2e15ffb1-8839-4fda-8339-912bc88ce5be"
 
 # Once a day at 15:00 UTC (9 or 10 a.m. Central): tidy up, and send reminders if email is on.
 [triggers]
