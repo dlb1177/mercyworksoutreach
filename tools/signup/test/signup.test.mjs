@@ -414,13 +414,40 @@ test("email is sent only when it is switched on, and reminders go once", async (
   assert.equal(sent[0].to, "maria@example.test");
   assert.ok(sent[0].text.includes(ORIGIN + res.location.split("?")[0]));
   sent.length = 0;
+  on.env.NOTIFY_TO = "director@example.test";
   on.setNow(wallToMoment("America/Chicago", "2030-03-07", "09:00").toISOString());
-  assert.equal(await daily(on.env), 0, "two days before is too early");
+  assert.equal((await daily(on.env)).sent, 0, "two days before is too early");
+  assert.equal(sent.length, 0, "and nothing is reported when nothing was due");
   on.setNow(wallToMoment("America/Chicago", "2030-03-08", "09:00").toISOString());
-  assert.equal(await daily(on.env), 1, "the day before");
+  assert.deepEqual(await daily(on.env), { on: true, sent: 1, failed: 0 }, "the day before");
+  assert.equal(sent[0].to, "maria@example.test");
   assert.match(sent[0].text, /signed up for tomorrow, Saturday, March 9, 2030/);
-  assert.match(sent[0].subject, /Reminder: Sat, Mar 9, 2030/);
-  assert.equal(await daily(on.env), 0, "no second reminder");
+  assert.equal(sent[1].to, "director@example.test", "the directors are told the reminders went");
+  assert.match(sent[1].subject, /Reminders for Sat, Mar 9, 2030: 1 sent/);
+  assert.equal((await daily(on.env)).sent, 0, "no second reminder");
+  await on.login();
+  assert.match((await on.get("/admin/log")).text, /Reminders for 2030-03-09: 1 sent/);
+  assert.match((await on.get("/admin/sessions/1")).text, /reminded Mar 8, 2030, 9:00 a\.m\./);
+  assert.equal((await on.post("/admin/reminders", { csrf: on.csrf })).location, "/admin?m=none-due");
+  assert.equal((await off.post("/admin/reminders", { csrf: off.csrf })).location, "/admin?m=email-off");
+});
+
+test("a reminder that fails is reported, and the administrator can send it again", async () => {
+  const sent = [];
+  let broken = true;
+  const EMAIL = { send: async (m) => { if (broken && m.subject.startsWith("Reminder:")) throw new Error("down"); sent.push(m); return { messageId: "x" }; } };
+  const app = start({ EMAIL, EMAIL_FROM: "info@example.test", EMAIL_VOLUNTEERS: "on", NOTIFY_TO: "director@example.test" });
+  const slot = await app.addDate();
+  await app.signUp(slot);
+  sent.length = 0;
+  app.setNow(wallToMoment("America/Chicago", "2030-03-08", "09:00").toISOString());
+  assert.deepEqual(await daily(app.env), { on: true, sent: 0, failed: 1 });
+  assert.match(sent[0].subject, /1 could NOT be sent/);
+  broken = false;
+  app.cookie = ""; await app.login();
+  assert.equal((await app.post("/admin/reminders", { csrf: app.csrf })).location, "/admin?m=reminded&sent=1&failed=0");
+  assert.match((await app.get("/admin?m=reminded&sent=1&failed=0")).text, /Reminders: 1 sent\./);
+  assert.match((await app.get("/")).text, /href="\/admin">Administrator log-in/);
 });
 
 test("the waiver page on the site is exactly what waiver.js makes", () => {

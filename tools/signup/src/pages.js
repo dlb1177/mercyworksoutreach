@@ -121,7 +121,8 @@ export function schedulePage(env, { sessions, flash }) {
         ${anyOpen ? html`<div class="signup-bar"><button class="button" type="submit">Continue</button></div>` : ""}
       </form>`}
 
-      <p class="note"><strong>Under 18?</strong> A parent or guardian must sign the consent in the <a href="${env.SITE}${WAIVER.pdf}" target="_blank" rel="noopener">signable waiver</a> before a minor takes part, and a responsible adult must come along.</p>`;
+      <p class="note"><strong>Under 18?</strong> A parent or guardian must sign the consent in the <a href="${env.SITE}${WAIVER.pdf}" target="_blank" rel="noopener">signable waiver</a> before a minor takes part, and a responsible adult must come along.</p>
+      <p class="note"><a href="/admin">Administrator log-in</a></p>`;
   return layout(env, { title: "Volunteer Sign-Up", body });
 }
 
@@ -301,7 +302,11 @@ export function dashboardPage(env, { sessions, csrf, flash, past = false }) {
             <td data-label="Status">${statusTag(s)}</td>
           </tr>`)}
         </tbody>
-      </table>`}`;
+      </table>`}
+      ${past ? "" : html`<form method="post" action="/admin/reminders" class="note">
+        <input type="hidden" name="csrf" value="${csrf}">
+        <strong>Reminders.</strong> Everyone who signed up online is emailed a reminder at about 9 a.m. the day before their date. Each time, the Activity page records it and a note is sent to the info@ address. If one did not go out, <button class="linkbutton" type="submit">send reminders now</button> for tomorrow&rsquo;s dates; no one is ever sent a second one.
+      </form>`}`;
   return layout(env, { title: past ? "Past dates" : "Volunteer dates", body, wide: true, hidden: true, admin: true });
 }
 
@@ -397,7 +402,7 @@ export function rosterPage(env, { session, ended, csrf, flash, errors, values = 
             <td data-label="Emergency">${p.emergency_name}${p.emergency_phone ? html`<span class="rowid">${p.emergency_phone}</span>` : ""}</td>
             <td data-label="Note">${p.note}</td>
             <td data-label="Waiver">${waiverCell(env, p, csrf, s.id)}</td>
-            <td data-label="Signed up">${stamp(env.TIMEZONE, p.created_at)}<span class="rowid">${p.source === "admin" ? "added by an administrator" : "online"}</span></td>
+            <td data-label="Signed up">${stamp(env.TIMEZONE, p.created_at)}<span class="rowid">${p.source === "admin" ? "added by an administrator" : "online"}</span>${p.reminded_at ? html`<span class="rowid">reminded ${stamp(env.TIMEZONE, p.reminded_at)}</span>` : ""}</td>
             <td><form method="post" action="/admin/signups/${p.id}/remove"><input type="hidden" name="csrf" value="${csrf}"><button class="linkbutton" type="submit">Remove</button></form></td>
           </tr>`)}
         </tbody>

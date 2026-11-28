@@ -109,7 +109,7 @@ async function loadSessions(db, wall, where, params, { order = "ASC", full = fal
   if (!sessions.length) return [];
   const slots = await all(db.prepare(`SELECT x.* FROM slots x JOIN sessions s ON s.id = x.session_id WHERE ${where} ORDER BY x.position, x.id`).bind(...params));
   const cols = full
-    ? "g.id, g.slot_id, g.created_at, r.id AS registration_id, r.first_name, r.last_name, r.show_name, r.email, r.phone, r.emergency_name, r.emergency_phone, r.note, r.source, r.waiver_method, r.waiver_version, r.waiver_accepted_at"
+    ? "g.id, g.slot_id, g.created_at, g.reminded_at, r.id AS registration_id, r.first_name, r.last_name, r.show_name, r.email, r.phone, r.emergency_name, r.emergency_phone, r.note, r.source, r.waiver_method, r.waiver_version, r.waiver_accepted_at"
     : "g.slot_id, r.first_name, r.last_name, r.show_name";
   const people = await all(db.prepare(
     `SELECT ${cols} FROM signups g JOIN registrations r ON r.id = g.registration_id
@@ -374,23 +374,35 @@ async function signUp(request, env, ctx, now, wall) {
 
 // ---------- Once a day ----------
 
-async function daily(env) {
+// Runs from the daily timer, and from the administrator's "Send reminders now" button.
+// It reminds everyone who signed up online for tomorrow's dates and has not been reminded,
+// writes what it did in the activity log, and tells the info@ address, so there is always
+// a record that reminders went out (or did not).
+async function daily(env, by = "system") {
   const db = env.DB;
   const now = nowOf(env);
+  const iso = now.toISOString();
   await db.prepare("DELETE FROM throttle WHERE resets_at <= ?").bind(Math.floor(now.getTime() / 1000)).run();
-  if (!volunteerEmailOn(env)) return 0;
+  const result = { on: volunteerEmailOn(env), sent: 0, failed: 0 };
+  if (!result.on) return result;
   const day = addDays(wallClock(env.TIMEZONE, now).date, REMINDER_DAYS);
   const due = await all(db.prepare(
     `SELECT g.id, r.first_name, r.email, r.token, x.name AS slot_name, s.date, s.start_time, s.end_time, s.title, s.place
      FROM signups g JOIN registrations r ON r.id = g.registration_id JOIN slots x ON x.id = g.slot_id JOIN sessions s ON s.id = x.session_id
      WHERE s.date = ? AND s.status != 'cancelled' AND g.status = 'active' AND g.reminded_at = '' AND r.email != '' AND r.source = 'web' LIMIT 100`).bind(day));
-  let sent = 0;
   for (const d of due) {
     const ok = await mail(env, d.email, `Reminder: ${shortDate(d.date)} with Mercy Works Outreach`,
       `Hello ${d.first_name},\n\nA reminder that you are signed up for tomorrow, ${longDate(d.date)}, ${timeRange(d.start_time, d.end_time)}: ${d.title}${d.place ? "\nWhere: " + d.place : ""}\n\nIf you can no longer come, please cancel here so someone else can take the spot:\n${env.ORIGIN}/my/${d.token}\n(or go to ${env.ORIGIN}/mine and enter your email address)\n\nThank you.\nMercy Works Outreach\n`);
-    if (ok) { await db.prepare("UPDATE signups SET reminded_at = ? WHERE id = ?").bind(now.toISOString(), d.id).run(); sent++; }
+    if (ok) { await db.prepare("UPDATE signups SET reminded_at = ? WHERE id = ?").bind(iso, d.id).run(); result.sent++; }
+    else result.failed++;
   }
-  return sent;
+  if (result.sent || result.failed) {
+    const what = `${result.sent} sent${result.failed ? ", " + result.failed + " could NOT be sent" : ""}`;
+    await logIt(db, iso, by, "Reminders for " + day, what);
+    await mail(env, env.NOTIFY_TO, `Reminders for ${shortDate(day)}: ${what}`,
+      `Reminder emails for ${longDate(day)}: ${what}.\n${result.failed ? "\nSome could not be sent. Open the dates page and choose \"Send reminders now\" to try those again today.\n" : ""}\nWho is coming: ${env.ORIGIN}/admin\n`);
+  }
+  return result;
 }
 export { daily };
 
@@ -483,8 +495,18 @@ async function admin(request, env, url, path, method, now, wall) {
 
   if (path === "/admin" && method === "GET") {
     const sessions = (await loadSessions(db, wall, "s.date >= ?", [wall.date])).filter((s) => s.state !== "past");
-    const flash = { added: "Added.", saved: "Saved.", deleted: "Deleted." }[url.searchParams.get("m")] || "";
+    const n = (k) => parseInt(url.searchParams.get(k) || "0", 10) || 0;
+    const flash = {
+      added: "Added.", saved: "Saved.", deleted: "Deleted.",
+      "email-off": "Email to volunteers is switched off, so no reminders were sent.",
+      "none-due": "No one is due a reminder right now. Reminders go to people who signed up online for a date that is tomorrow, once each.",
+      reminded: `Reminders: ${n("sent")} sent${n("failed") ? ", " + n("failed") + " could not be sent (try again in a few minutes)" : ""}.`,
+    }[url.searchParams.get("m")] || "";
     return page(P.dashboardPage(env, { sessions, csrf, flash }));
+  }
+  if (path === "/admin/reminders" && method === "POST") {
+    const r = await daily(env, "admin");
+    return redirect(!r.on ? "/admin?m=email-off" : r.sent || r.failed ? `/admin?m=reminded&sent=${r.sent}&failed=${r.failed}` : "/admin?m=none-due");
   }
   if (path === "/admin/past" && method === "GET") {
     const sessions = (await loadSessions(db, wall, "s.date <= ?", [wall.date], { order: "DESC" })).filter((s) => s.state === "past" || s.state === "cancelled");

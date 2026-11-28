@@ -20,7 +20,7 @@ python3 tools/ledger.py check      check the books against all 13 rules; writes 
 python3 tools/ledger.py build      check, then rewrite the pages under financials/ and inventory/
 python3 tools/ledger.py summary    the books at a glance
 python3 tools/zeffy.py status      what Zeffy still owes, and anything waiting on a person
-node --test tools/signup/test/signup.test.mjs      the volunteer sign-up's tests (22)
+node --test tools/signup/test/signup.test.mjs      the volunteer sign-up's tests (23)
 node tools/signup/make-waiver.mjs  rewrite the waiver page and signable PDF from tools/signup/src/waiver.js
 ```
 
