@@ -115,7 +115,7 @@ export function schedulePage(env, { sessions, flash }) {
               <span class="slot-name">${x.name}</span>
               <span class="slot-count">${fillText(x)}</span>
               ${s.state === "open" && !isFull(x) ? html`<label class="slot-pick"><input type="checkbox" name="slot" value="${x.id}" aria-label="Sign up: ${x.name}, ${longDate(s.date)}"> Sign up</label>` : ""}
-              <p class="slot-people">${x.people.length ? x.people.map(publicName).join(", ") : s.state === "open" ? "No one yet. Be the first." : "No one signed up."}</p>
+              ${x.people.length ? html`<ul class="slot-people" aria-label="Signed up for ${x.name}">${x.people.map((p) => html`<li>${publicName(p)}</li>`)}</ul>` : html`<p class="slot-people none">${s.state === "open" ? "No one yet. Be the first." : "No one signed up."}</p>`}
             </li>`)}
           </ul>`}
         </section>`)}

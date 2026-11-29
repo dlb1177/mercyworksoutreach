@@ -208,7 +208,7 @@ test("a volunteer can ask not to be named, and what they type cannot break the p
   await app.signUp(slot, { show_name: null });
   await app.signUp(slot, { first_name: "<b>Al", last_name: "\"O'Neil", email: "al@example.test" });
   const page = (await app.get("/")).text;
-  assert.match(page, /Volunteer, &lt;b&gt;Al &quot;\./);
+  assert.match(page, /<li>Volunteer<\/li><li>&lt;b&gt;Al &quot;\.<\/li>/);
   assert.ok(!page.includes("<b>Al"));
   await app.login();
   const roster = (await app.get("/admin/sessions/1")).text;
@@ -475,7 +475,7 @@ test("the roster shows private details only to the administrator, with waiver st
   await app.post(`/admin/registrations/${reg}/paper`, { csrf: app.csrf, back: "1" });
   roster = (await app.get("/admin/sessions/1")).text;
   assert.match(roster, /Paper, on file/);
-  assert.match((await app.get("/")).text, /Maria S\., Jo W\./);
+  assert.match((await app.get("/")).text, /<li>Maria S\.<\/li><li>Jo W\.<\/li>/);
 
   const signup = app.rows("SELECT id FROM signups ORDER BY id DESC")[0].id;
   await app.post(`/admin/signups/${signup}/remove`, { csrf: app.csrf });

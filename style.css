@@ -755,11 +755,11 @@ ul.plain li { margin: 0 0 0.6em; }
 /* One card for each upcoming date. A spot's "Sign up" pill is a label around a checkbox. */
 .session {
   margin: 0 0 18px;
-  padding: 20px 22px 8px;
-  border: 1px solid var(--hairline);
+  padding: 22px 24px 10px;
+  background: var(--mist);  /* the same filled box as the home page's opening line */
   border-radius: 10px;
 }
-.session-off { padding-bottom: 20px; background: var(--mist); }
+.session-off { padding-bottom: 20px; background: var(--white); border: 1px dashed var(--hairline); }
 .signup h3.session-date { margin: 0; font-size: 1.42rem; }
 .session-meta { margin: 2px 0 0; color: var(--slate); }
 .session-title { margin: 8px 0 0; font-weight: 600; }
@@ -785,14 +785,25 @@ ul.plain li { margin: 0 0 0.6em; }
   padding: 8px 18px 9px 13px;
   border: 1px solid var(--mercy-blue);
   border-radius: 999px;
+  background: var(--white);
   color: var(--mercy-blue);
   font-weight: 600;
   cursor: pointer;
 }
-.slot-pick:hover { background: var(--mist); }
+.slot-pick:hover { color: var(--deep-blue); border-color: var(--deep-blue); }
 .slot-pick:has(input:checked) { background: var(--mercy-blue); color: var(--white); }
 .slot-pick input { width: 18px; height: 18px; margin: 0; accent-color: var(--deep-blue); }
-.slot-people { grid-column: 1 / -1; margin: 6px 0 0; font-size: 0.92rem; color: var(--slate); }
+/* Each person who signed up is a small white tag */
+.slot-people { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+.slot-people li {
+  padding: 3px 11px 4px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: var(--white);
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+.slot-people.none { display: block; font-size: 0.92rem; color: var(--slate); }
 /* The Continue button stays at the foot of the screen while the list scrolls */
 .signup-bar {
   position: sticky;
