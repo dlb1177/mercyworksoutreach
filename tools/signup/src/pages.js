@@ -293,7 +293,7 @@ export function dashboardPage(env, { sessions, csrf, flash, past = false }) {
       <h1 class="title">${past ? "Past dates" : "Volunteer dates"}</h1>
       ${flash ? notice(flash) : ""}
       ${past ? "" : html`<p><a class="button" href="/admin/sessions/new">Add a date</a></p>`}
-      ${sessions.length === 0 ? html`<p>${past ? "No past dates." : "No upcoming dates. Add the first one."}</p>` : html`
+      ${sessions.length === 0 ? html`<p>${past ? "No past dates." : "No upcoming dates. Add the first one."}</p>` : past ? html`
       <table class="fin-table stack">
         <thead><tr><th>Date</th><th>Time</th><th>What</th><th class="num">Signed up</th><th>Status</th></tr></thead>
         <tbody>
@@ -305,12 +305,59 @@ export function dashboardPage(env, { sessions, csrf, flash, past = false }) {
             <td data-label="Status">${statusTag(s)}</td>
           </tr>`)}
         </tbody>
-      </table>`}
+      </table>` : html`
+      <form method="get" action="/admin/bulk">
+      <table class="fin-table stack">
+        <thead><tr><th><span class="visually-hidden">Tick to change</span></th><th>Date</th><th>Time</th><th>What</th><th class="num">Signed up</th><th>Status</th></tr></thead>
+        <tbody>
+          ${sessions.map((s) => html`<tr>
+            <td class="pick"><label class="check"><input type="checkbox" name="id" value="${s.id}"><span class="visually-hidden">Tick ${shortDate(s.date)}</span></label></td>
+            <td class="desc"><a href="/admin/sessions/${s.id}">${shortDate(s.date)}</a></td>
+            <td data-label="Time">${timeRange(s.start_time, s.end_time)}</td>
+            <td data-label="What">${s.title}</td>
+            <td class="num" data-label="Signed up">${totals(s)}</td>
+            <td data-label="Status">${statusTag(s)}</td>
+          </tr>`)}
+        </tbody>
+      </table>
+      <p class="form-end"><button class="button quiet" type="submit">Change the ticked dates</button> <a href="/admin/bulk?all=1">or change every upcoming date</a></p>
+      </form>`}
       ${past ? "" : html`<form method="post" action="/admin/reminders" class="note">
         <input type="hidden" name="csrf" value="${csrf}">
         <strong>Reminders.</strong> Everyone who signed up online is emailed a reminder at about 9 a.m. the day before their date. Each time, the Activity page records it and a note is sent to the info@ address. If one did not go out, <button class="linkbutton" type="submit">send reminders now</button> for tomorrow&rsquo;s dates; no one is ever sent a second one.
       </form>`}`;
   return layout(env, { title: past ? "Past dates" : "Volunteer dates", body, wide: true, hidden: true, admin: true });
+}
+
+// Change several dates at once (Dylan asked, Nov 29, 2026). Every box left empty keeps
+// what each date already has, so one form can change, say, only the meeting address.
+export function bulkPage(env, { sessions, values = {}, errors, csrf }) {
+  const v = values;
+  const n = sessions.length;
+  const body = html`${adminNav(csrf)}
+      <h1 class="title">Change ${n === 1 ? "1 date" : n + " dates"}</h1>
+      ${errorBox(errors)}
+      <ul class="plain">
+        ${sessions.map((s) => html`<li><strong>${shortDate(s.date)}</strong> · ${timeRange(s.start_time, s.end_time)} · ${s.title}${s.place ? html` · ${s.place}` : ""} ${statusTag(s)}</li>`)}
+      </ul>
+      <p class="note"><strong>Leave a box empty to keep what each date already has.</strong> Whatever you fill in is given to every date listed above. To change one date only, or a date's day, open that date from the list.</p>
+      <form method="post" action="/admin/bulk" class="form">
+        <input type="hidden" name="csrf" value="${csrf}">
+        ${sessions.map((s) => html`<input type="hidden" name="id" value="${s.id}">`)}
+        <div class="field-row">
+          <p class="field"><label for="start_time">Starts <span class="optional">optional</span></label><input id="start_time" name="start_time" type="time" value="${v.start_time || ""}"></p>
+          <p class="field"><label for="end_time">Ends <span class="optional">optional</span></label><input id="end_time" name="end_time" type="time" value="${v.end_time || ""}"></p>
+        </div>
+        <p class="field"><label for="title">What it is <span class="optional">optional</span></label><input id="title" name="title" type="text" maxlength="120" value="${v.title || ""}"></p>
+        <p class="field"><label for="place">Meeting Address <span class="optional">optional</span></label><input id="place" name="place" type="text" maxlength="200" value="${v.place || ""}"><span class="hint">Shown publicly. Give the meeting place only, never where the people we serve are staying.</span></p>
+        <p class="field"><label for="details">Details <span class="optional">optional</span></label><textarea id="details" name="details" rows="4" maxlength="2000">${v.details || ""}</textarea><span class="hint">Replaces each date&rsquo;s details.</span></p>
+        <p class="field"><label for="slots">Spots <span class="optional">optional</span></label><textarea id="slots" name="slots" rows="2">${v.slots || ""}</textarea><span class="hint">One on each line, as a name, a bar and a number: <code>Volunteer | 12</code>. A kind of spot a date already has gets the new number; one it does not have is added. Nothing is removed.</span></p>
+        <p class="field"><label for="status">Sign-up <span class="optional">optional</span></label><select id="status" name="status">
+          ${[["", "Leave as each date is"], ["open", "Open"], ["closed", "Close sign-up"], ["cancelled", "Cancel the dates"]].map(([k, t]) => html`<option value="${k}"${(v.status || "") === k ? raw(" selected") : ""}>${t}</option>`)}
+        </select><span class="hint">A cancelled date stays on the schedule marked Cancelled. No one is emailed.</span></p>
+        <p class="form-end"><button class="button" type="submit">Save changes to ${n === 1 ? "1 date" : n + " dates"}</button> <a class="button quiet" href="/admin">Cancel</a></p>
+      </form>`;
+  return layout(env, { title: "Change dates", body, hidden: true, admin: true });
 }
 
 export function sessionFormPage(env, { session, values, errors, csrf }) {
@@ -327,7 +374,7 @@ export function sessionFormPage(env, { session, values, errors, csrf }) {
           <p class="field"><label for="end_time">Ends</label><input id="end_time" name="end_time" type="time" required value="${v.end_time}"></p>
         </div>
         <p class="field"><label for="title">What it is</label><input id="title" name="title" type="text" required maxlength="120" value="${v.title}"><span class="hint">Shown on the public schedule, such as &ldquo;Saturday morning outreach&rdquo;.</span></p>
-        <p class="field"><label for="place">Where volunteers meet <span class="optional">optional</span></label><input id="place" name="place" type="text" maxlength="200" value="${v.place}"><span class="hint">Shown publicly. Give the meeting place only, never where the people we serve are staying.</span></p>
+        <p class="field"><label for="place">Meeting Address <span class="optional">optional</span></label><input id="place" name="place" type="text" maxlength="200" value="${v.place}"><span class="hint">Shown publicly. Give the meeting place only, never where the people we serve are staying.</span></p>
         <p class="field"><label for="details">Details <span class="optional">optional</span></label><textarea id="details" name="details" rows="5" maxlength="2000">${v.details}</textarea><span class="hint">What to expect, what to bring, where to park.</span></p>
 
         <h2>Spots</h2>

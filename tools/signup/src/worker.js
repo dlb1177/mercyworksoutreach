@@ -518,6 +518,8 @@ async function admin(request, env, url, path, method, now, wall) {
     const n = (k) => parseInt(url.searchParams.get(k) || "0", 10) || 0;
     const flash = {
       added: "Added.", saved: "Saved.", deleted: "Deleted.",
+      bulk: `Changed ${n("n") === 1 ? "1 date" : n("n") + " dates"}.`,
+      "none-ticked": "Tick at least one date first, then choose Change the ticked dates.",
       "email-off": "Email to volunteers is switched off, so no reminders were sent.",
       "none-due": "No one is due a reminder right now. Reminders go to people who signed up online for a date that is tomorrow, once each.",
       reminded: `Reminders: ${n("sent")} sent${n("failed") ? ", " + n("failed") + " could not be sent (try again in a few minutes)" : ""}.`,
@@ -534,6 +536,60 @@ async function admin(request, env, url, path, method, now, wall) {
   }
   if (path === "/admin/log" && method === "GET") {
     return page(P.logPage(env, { rows: await all(db.prepare("SELECT * FROM log ORDER BY id DESC LIMIT 200")), csrf }));
+  }
+
+  // Change several dates at once (Dylan asked, Nov 29, 2026). The dates list sends the
+  // ticked ids here; every box left empty keeps what each date already has.
+  if (path === "/admin/bulk") {
+    const source = method === "POST" ? form.getAll("id") : url.searchParams.getAll("id");
+    const ids = [...new Set(source.map((x) => parseInt(x, 10)).filter((x) => Number.isInteger(x) && x > 0))].slice(0, 200);
+    const sessions = method === "GET" && url.searchParams.get("all")
+      ? (await loadSessions(db, wall, "s.date >= ?", [wall.date])).filter((s) => s.state !== "past")
+      : ids.length ? await loadSessions(db, wall, `s.id IN (${ids.map(() => "?").join(",")})`, ids) : [];
+    if (!sessions.length) return redirect("/admin?m=none-ticked");
+    if (method === "GET") return page(P.bulkPage(env, { sessions, csrf }));
+
+    const v = {
+      start_time: clean(form.get("start_time"), 5), end_time: clean(form.get("end_time"), 5),
+      title: clean(form.get("title"), 120), place: clean(form.get("place"), 200), details: clean(form.get("details"), 2000, true),
+      slots: String(form.get("slots") || "").slice(0, 2000), status: String(form.get("status") || ""),
+    };
+    const errors = [];
+    if (v.start_time && !validTime(v.start_time)) errors.push("Give the start time as a time of day.");
+    if (v.end_time && !validTime(v.end_time)) errors.push("Give the end time as a time of day.");
+    if (!["", "open", "closed", "cancelled"].includes(v.status)) errors.push("Choose what to do with sign-up.");
+    const parsed = parseSlotLines(v.slots);
+    errors.push(...parsed.errors);
+    const changing = ["start_time", "end_time", "title", "place", "details", "status"].filter((k) => v[k]);
+    if (parsed.slots.length) changing.push("slots");
+    if (!changing.length && !errors.length) errors.push("Nothing was changed. Fill in at least one box.");
+    if (!errors.length) {
+      for (const s of sessions) {
+        const start = v.start_time || s.start_time, end = v.end_time || s.end_time;
+        if (end <= start) errors.push(`On ${longDate(s.date)} the end time would not be after the start time (${start} to ${end}). Give both times.`);
+        const added = parsed.slots.filter((x) => !s.slots.some((y) => y.name.toLowerCase() === x.name.toLowerCase())).length;
+        if (s.slots.length + added > 12) errors.push(`${longDate(s.date)} would have more than 12 kinds of spot.`);
+      }
+    }
+    if (errors.length) return page(P.bulkPage(env, { sessions, values: v, errors, csrf }), 422);
+
+    const changes = [];
+    for (const s of sessions) {
+      changes.push(db.prepare("UPDATE sessions SET start_time = ?, end_time = ?, title = ?, place = ?, details = ?, status = ?, updated_at = ? WHERE id = ?")
+        .bind(v.start_time || s.start_time, v.end_time || s.end_time, v.title || s.title, v.place || s.place, v.details || s.details, v.status || s.status, iso, s.id));
+      let position = s.slots.reduce((most, x) => Math.max(most, x.position), -1);
+      for (const x of parsed.slots) {
+        const have = s.slots.find((y) => y.name.toLowerCase() === x.name.toLowerCase());
+        changes.push(have
+          ? db.prepare("UPDATE slots SET capacity = ? WHERE id = ?").bind(x.capacity, have.id)
+          : db.prepare("INSERT INTO slots (session_id, name, capacity, position) VALUES (?, ?, ?, ?)").bind(s.id, x.name, x.capacity, ++position));
+      }
+    }
+    await db.batch(changes);
+    const what = { start_time: "start time", end_time: "end time", title: "what it is", place: "meeting address", details: "details", status: "sign-up: " + v.status, slots: "spots (" + parsed.slots.map((x) => `${x.name} | ${x.capacity}`).join(", ") + ")" };
+    await logIt(db, iso, "admin", `Changed ${sessions.length === 1 ? "1 date" : sessions.length + " dates"} at once`,
+      `${sessions.map((s) => s.date).join(", ")}: ${changing.map((k) => what[k]).join("; ")}`);
+    return redirect(`/admin?m=bulk&n=${sessions.length}`);
   }
 
   if (path === "/admin/sessions/new" && method === "GET") {

@@ -842,6 +842,12 @@ button.button { border: 0; font: inherit; font-weight: 600; cursor: pointer; }
 .field-row.three { grid-template-columns: 1.3fr 1fr 1fr; }
 .check { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
 .check input { flex: none; width: 20px; height: 20px; margin: 4px 0 0; accent-color: var(--mercy-blue); }
+/* The tick-box beside each date on the administrator's list (change several at once).
+   On a wide screen it is a narrow first column; on a phone it sits beside the date. */
+.fin-table td.pick .check { margin: 0; }
+.fin-table td.pick .check input { width: 20px; height: 20px; margin-top: 0; }
+@media (min-width: 761px) { .fin-table td.pick { width: 1%; } }
+@media (max-width: 760px) { .stack td.pick { float: left; margin: 3px 12px 0 0; } }
 .picked { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hairline); }
 .picked li { padding: 12px 2px; border-bottom: 1px solid var(--hairline); }
 .highlights { margin: 0 0 18px; padding: 22px 26px 12px 44px; background: var(--mist); border-radius: 10px; }

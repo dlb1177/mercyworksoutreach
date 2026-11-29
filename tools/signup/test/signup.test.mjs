@@ -384,6 +384,50 @@ test("the administrator can close, cancel, change and delete a date", async () =
   assert.equal(app.rows("SELECT * FROM sessions").length, 1);
 });
 
+test("several dates can be changed at once; empty boxes keep what each date has", async () => {
+  const app = start();
+  await app.addDate({ repeat_count: "2", place: "Old corner" });          // three Saturdays: ids 1, 2, 3
+  const first = app.rows("SELECT id FROM slots WHERE session_id = 1")[0].id;
+  await app.signUp(first);
+
+  const list = await app.get("/admin");
+  assert.match(list.text, /name="id" value="1"/);
+  assert.match(list.text, /Change the ticked dates/);
+  assert.match((await app.get("/admin/sessions/new")).text, /Meeting Address/);
+  assert.equal((await app.get("/admin/bulk")).location, "/admin?m=none-ticked");
+
+  const form = await app.get("/admin/bulk?id=1&id=2");
+  assert.equal(form.status, 200);
+  assert.match(form.text, /Change 2 dates/);
+  assert.doesNotMatch(form.text, /value="3"/, "only the ticked dates are on the form");
+  assert.match((await app.get("/admin/bulk?all=1")).text, /Change 3 dates/);
+
+  const blank = { start_time: "", end_time: "", title: "", place: "", details: "", slots: "", status: "" };
+  const send = (fields) => app.post("/admin/bulk", [["id", "1"], ["id", "2"], ["csrf", app.csrf], ...Object.entries({ ...blank, ...fields })]);
+
+  let res = await send({});
+  assert.equal(res.status, 422);
+  assert.match(res.text, /Nothing was changed/);
+  res = await send({ start_time: "11:00" });
+  assert.equal(res.status, 422, "an end time before the start is refused");
+  assert.match(res.text, /end time would not be after the start time/);
+  assert.equal(app.rows("SELECT start_time FROM sessions WHERE id = 1")[0].start_time, "07:00", "nothing is saved when the form is refused");
+
+  res = await send({ place: "St. Olaf parking lot", slots: "volunteer | 8\nDriver | 2", status: "closed" });
+  assert.equal(res.location, "/admin?m=bulk&n=2");
+  const rows = app.rows("SELECT id, title, place, status, start_time FROM sessions ORDER BY id");
+  assert.deepEqual(rows.map((r) => [r.id, r.place, r.status]), [[1, "St. Olaf parking lot", "closed"], [2, "St. Olaf parking lot", "closed"], [3, "Old corner", "open"]]);
+  assert.ok(rows.every((r) => r.title === "Saturday morning outreach" && r.start_time === "07:00"), "empty boxes kept each date's own values");
+  assert.deepEqual(app.rows("SELECT name, capacity FROM slots WHERE session_id = 1 ORDER BY position").map((r) => [r.name, r.capacity]), [["Volunteer", 8], ["Driver", 2]]);
+  assert.equal(app.rows("SELECT COUNT(*) AS n FROM signups WHERE status = 'active'")[0].n, 1, "the person signed up is still on");
+  assert.deepEqual(app.rows("SELECT name FROM slots WHERE session_id = 3").map((r) => r.name), ["Volunteer"]);
+  assert.match(app.rows("SELECT * FROM log ORDER BY id DESC LIMIT 1")[0].action, /Changed 2 dates at once/);
+  assert.match((await app.get("/admin?m=bulk&n=2")).text, /Changed 2 dates\./);
+
+  app.csrf = "wrong";
+  assert.equal((await send({ title: "Anything" })).status, 403, "the form's own token is still needed");
+});
+
 test("a date with sign-ups can be deleted for good, after a ticked box, and a record is kept", async () => {
   const app = start();
   const slot = await app.addDate();
