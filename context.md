@@ -382,10 +382,12 @@ Close each month within 15 days of the statement date, even a quiet month; the r
 - By December 31, 2027, then yearly: Minnesota Secretary of State annual renewal.
 - Public support test (one-third of support from the public over five years, each household counted up to 2%): `support` prints it from the private donor record. It reads about 2% while one donor has given everything, which is expected this early.
 
-### Where the books stand (Nov 28, 2026)
+### Where the books stand (Dec 1, 2026)
 - Online gifts are entered by the daily sync, so this snapshot goes out of date; `ledger.py summary` and `zeffy.py status` are always current.
-- **General ledger: 10 rows.** Six opening rows (three paid-directly pairs for the $395.90 of formation fees), the $100.00 opening deposit by check (2026-007), two gifts given online: $250.00 on Nov 20 (2026-008) and $30.00 on Nov 21 (2026-009, the first gift the daily sync entered by itself), and the first payment from the bank account: $5.00 to Cloudflare on Nov 28 (2026-010, the Workers Paid plan the volunteer sign-up's email needs; section 10). Received $775.90, spent $400.90, balance $375.00: **cash in the bank $95.00, payout receivable $280.00.** All five receipts are published.
-- **No month has been closed.** No bank statement has arrived. When the November statement comes, confirm the posting date of the $100.00 deposit against it (it was made at 4:03 p.m. on Friday, Nov 20) before closing.
+- **General ledger: 12 rows.** Six opening rows (three paid-directly pairs for the $395.90 of formation fees), the $100.00 opening deposit by check (2026-007), two gifts given online: $250.00 on Nov 20 (2026-008) and $30.00 on Nov 21 (2026-009, the first gift the daily sync entered by itself), and the first payment from the bank account: $5.00 to Cloudflare on Nov 28 (2026-010, the Workers Paid plan the volunteer sign-up's email needs; section 10). The first Zeffy payout, $280.00 for those two gifts, reached the bank on Nov 30 and was cleared on Dec 1 as the Transfers pair 2026-011 and 2026-012. Received $775.90, spent $400.90, balance $375.00: **cash in the bank $375.00, payout receivable $0.00.** All five receipts are published.
+- **The bank shows $375.01, one cent more.** On Nov 30 it received an RTP credit of $0.01 from Stripe (Zeffy's payment processor), most likely a check that the account can receive payouts. It is not in the ledger yet: waiting on Dylan to say how to record it (section 9).
+- **Posting dates seen online (Dec 1):** the $100.00 check deposit posted Nov 23 (the ledger has Nov 20, the day it was made), and the $5.00 Cloudflare charge posted Nov 30 (the ledger has Nov 28). Both are in November, so the November reconciliation is not affected.
+- **No month has been closed.** No bank statement has arrived.
 - **Row 2026-010 was entered before it reached the bank.** Dylan gave the invoice on Nov 28, 2026, the day it was issued, and said the organization's bank account is what pays it though it had not cleared yet. It is entered on the invoice date. At the close, find it on the statement: if it posted in December, move the row to its posting date (the month is open, so the row may be edited; `check` will say if the balances need working out again), and if it was not charged to the organization's account after all, say so to him rather than leaving it. The published receipt is the invoice, which reads "due", not "paid"; if Cloudflare issues a paid receipt, it may replace it.
 - **The same $5.00 comes every month,** on about the 28th, while the Workers Paid plan is on. Each month's invoice needs a row and a redacted receipt. The Cloudflare account, and so the invoice, is in a director's name; the payment is from the organization's account.
 - **Gift log: 4 lines**, $585.00 of goods given Nov 20, 2026, with the redacted invoice. Packed into **100 Winter Care Kits** on Nov 22, 2026 (100 hand sanitizers, 100 emergency blankets, 100 winter sets and 200 hand-warmer 2-packs: one of each in a kit, and two of the hand warmers). No loose items are left.
@@ -465,9 +467,9 @@ python3 tools/zeffy.py enter <fingerprint> "<label>"       enter a waiting onlin
 - `Books/zeffy-log.csv` and `Books/donors.csv` on Dylan's Mac are no longer updated. They are an archive of the books up to that day.
 - The three payments already in Zeffy were carried into the public log: the online gift (ledger 2026-008), the cheque (2026-007) and the formation costs entered in kind (2026-001, 2026-003, 2026-005).
 
-### Where Zeffy stands (Nov 28, 2026)
+### Where Zeffy stands (Dec 1, 2026)
 - **Two campaigns,** both on the Support page: "Help Launch Mercy Works Outreach" (goal $2,500) and "Give 1,000 Winter Care Kits" (goal $5,850; renamed Nov 23 from "Give 1,000 Winter Comfort Packages", and its link still ends in `give-1000-winter-comfort-packages`; do not change the link, a printed flyer's QR code points to it).
-- **Two online gifts** ($250.00 Nov 20 and $30.00 Nov 21) are entered and **not yet paid out**; Zeffy pays out weekly. **No payout has happened yet, so step 2 above has only been tested with made-up data.** Check the first real payout by hand (section 9).
+- **Two online gifts** ($250.00 Nov 20 and $30.00 Nov 21) are entered, and both were **paid out on Nov 30** in one $280.00 deposit. The daily run of Nov 30 recorded the payout date by itself and entered nothing, as it should; checked by hand Dec 1, so step 2 above has now worked with a real payout. Zeffy pays out weekly.
 - The sync has pushed a real gift by itself (the $30.00, entered Nov 22 as 2026-009). Its runs since report one expected ATTENTION line: the $585.00 of donated goods Dylan recorded on the kit campaign by hand, "entered in Zeffy by hand, not yet in the ledger". That is right: donated goods are in the Donated Goods log, not the general ledger, and nothing needs doing.
 
 ---
@@ -539,7 +541,7 @@ python3 tools/zeffy.py enter <fingerprint> "<label>"       enter a waiting onlin
 
 ### Waiting on something
 - **IRS determination letter** for the 1023-EZ filed Nov 19, 2026.
-- **The first Zeffy payout ($280.00: the $250.00 and $30.00 online gifts),** not yet paid out as of Nov 28, 2026. It is the first real payout: when it happens, check by hand that the daily run recorded its date in `financials/zeffy-log.csv` (the way Zeffy reports a payout date through the connector had not been seen when the sync was built). Clear it with `payout` when it appears on a bank statement.
+- **The $0.01 RTP credit from Stripe on Nov 30** (section 5). Dylan to decide how to record it; no ledger category fits it exactly, and adding one is his call.
 - **The donor record after Nov 21, 2026.** `ledger.py support` (the public support test) and the donor opt-in check still read `Books/donors.csv`, which is no longer updated. When the test or the $250 acknowledgment letters are next needed, take the donors from Zeffy, and rework `support` to do the same.
 - **The November bank statement,** to close the first month.
 - **Bylaws and the conflict-of-interest policy:** drafted, not adopted. When adopted and signed, publish them (the Records page names the bylaws in its "Still to come" line; add a row under Governance) and list the adopting action on the Board Actions page.
