@@ -20,6 +20,7 @@
     /* Written by tools/ledger.py: the category and year filters. The rest is in style.css. */
     @supports selector(:has(*)) {
       .fin:has([name="cat"][value="contributions"]:checked) .sortable tr[data-cat]:not([data-cat="contributions"]) { display: none; }
+      .fin:has([name="cat"][value="other-income"]:checked) .sortable tr[data-cat]:not([data-cat="other-income"]) { display: none; }
       .fin:has([name="cat"][value="filing-and-registration-fees"]:checked) .sortable tr[data-cat]:not([data-cat="filing-and-registration-fees"]) { display: none; }
       .fin:has([name="cat"][value="website-and-domain"]:checked) .sortable tr[data-cat]:not([data-cat="website-and-domain"]) { display: none; }
       .fin:has([name="cat"][value="transfers"]:checked) .sortable tr[data-cat]:not([data-cat="transfers"]) { display: none; }
@@ -68,6 +69,7 @@
           <span class="choices-label" id="by-cat">Category</span>
           <label class="chip"><input type="radio" name="cat" value="all" checked> All categories</label>
           <label class="chip"><input type="radio" name="cat" value="contributions"> Contributions</label>
+          <label class="chip"><input type="radio" name="cat" value="other-income"> Other income</label>
           <label class="chip"><input type="radio" name="cat" value="filing-and-registration-fees"> Filing and registration fees</label>
           <label class="chip"><input type="radio" name="cat" value="website-and-domain"> Website and domain</label>
           <label class="chip"><input type="radio" name="cat" value="transfers"> Transfers</label>
@@ -79,7 +81,16 @@
         <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Date</th><th role="columnheader" scope="col">Description</th><th role="columnheader" scope="col">Category</th><th role="columnheader" scope="col">Counterparty</th><th role="columnheader" scope="col" class="num">Amount</th><th role="columnheader" scope="col" class="num bal">Balance</th><th role="columnheader" scope="col">Receipt</th></tr></thead>
         <tbody role="rowgroup">
           <tr role="row" class="group" style="--o:1"><th role="rowheader" scope="rowgroup" colspan="7" aria-colspan="7">November 2026</th></tr>
-          <tr role="row" data-kind="transfer" data-cat="transfers" data-year="2026" style="--o:13;--a:1;--s:11;--c:9;--p:11">
+          <tr role="row" data-kind="in" data-cat="other-income" data-year="2026" style="--o:14;--a:13;--s:1;--c:9;--p:11">
+            <td role="cell" id="r2026-013" data-label="Date" class="date"><time datetime="2026-11-30">Nov 30, 2026</time> <span class="rowid">2026-013</span></td>
+            <td role="cell" class="desc">One-cent credit from Zeffy&#x27;s processor, likely a payout account check</td>
+            <td role="cell" data-label="Category">Other income</td>
+            <td role="cell" data-label="Counterparty">Stripe</td>
+            <td role="cell" data-label="Amount" class="num">$0.01</td>
+            <td role="cell" data-label="Balance" class="num bal">$375.01</td>
+            <td role="cell" data-label="Receipt"><span class="none">&ndash;</span></td>
+          </tr>
+          <tr role="row" data-kind="transfer" data-cat="transfers" data-year="2026" style="--o:13;--a:1;--s:12;--c:10;--p:12">
             <td role="cell" id="r2026-012" data-label="Date" class="date"><time datetime="2026-11-30">Nov 30, 2026</time> <span class="rowid">2026-012</span></td>
             <td role="cell" class="desc">Payout of 2 online gifts received from Zeffy</td>
             <td role="cell" data-label="Category">Transfers</td>
@@ -88,7 +99,7 @@
             <td role="cell" data-label="Balance" class="num bal">$375.00</td>
             <td role="cell" data-label="Receipt"><span class="none">&ndash;</span></td>
           </tr>
-          <tr role="row" data-kind="transfer" data-cat="transfers" data-year="2026" style="--o:12;--a:2;--s:12;--c:10;--p:12">
+          <tr role="row" data-kind="transfer" data-cat="transfers" data-year="2026" style="--o:12;--a:2;--s:13;--c:11;--p:13">
             <td role="cell" id="r2026-011" data-label="Date" class="date"><time datetime="2026-11-30">Nov 30, 2026</time> <span class="rowid">2026-011</span></td>
             <td role="cell" class="desc">Payout of 2 online gifts sent to the bank</td>
             <td role="cell" data-label="Category">Transfers</td>
@@ -97,7 +108,7 @@
             <td role="cell" data-label="Balance" class="num bal">$95.00</td>
             <td role="cell" data-label="Receipt"><span class="none">&ndash;</span></td>
           </tr>
-          <tr role="row" data-kind="out" data-cat="website-and-domain" data-year="2026" style="--o:11;--a:12;--s:1;--c:11;--p:1">
+          <tr role="row" data-kind="out" data-cat="website-and-domain" data-year="2026" style="--o:11;--a:12;--s:2;--c:12;--p:1">
             <td role="cell" id="r2026-010" data-label="Date" class="date"><time datetime="2026-11-28">Nov 28, 2026</time> <span class="rowid">2026-010</span></td>
             <td role="cell" class="desc">Workers Paid plan, Nov 28 to Dec 27, 2026: volunteer sign-up and email</td>
             <td role="cell" data-label="Category">Website and domain</td>
@@ -106,7 +117,7 @@
             <td role="cell" data-label="Balance" class="num bal">$375.00</td>
             <td role="cell" data-label="Receipt"><a href="receipts/2026/2026-010.pdf" target="_blank" rel="noopener">Receipt<span class="visually-hidden"> for 2026-010</span></a></td>
           </tr>
-          <tr role="row" data-kind="in" data-cat="contributions" data-year="2026" style="--o:10;--a:11;--s:2;--c:1;--p:8">
+          <tr role="row" data-kind="in" data-cat="contributions" data-year="2026" style="--o:10;--a:11;--s:3;--c:1;--p:8">
             <td role="cell" id="r2026-009" data-label="Date" class="date"><time datetime="2026-11-21">Nov 21, 2026</time> <span class="rowid">2026-009</span></td>
             <td role="cell" class="desc">Gift given online<span class="paid-note">Given online</span></td>
             <td role="cell" data-label="Category">Contributions</td>
@@ -115,7 +126,7 @@
             <td role="cell" data-label="Balance" class="num bal">$380.00</td>
             <td role="cell" data-label="Receipt"><span class="none">&ndash;</span></td>
           </tr>
-          <tr role="row" data-kind="in" data-cat="contributions" data-year="2026" style="--o:9;--a:5;--s:8;--c:2;--p:3">
+          <tr role="row" data-kind="in" data-cat="contributions" data-year="2026" style="--o:9;--a:5;--s:9;--c:2;--p:3">
             <td role="cell" id="r2026-008" data-label="Date" class="date"><time datetime="2026-11-20">Nov 20, 2026</time> <span class="rowid">2026-008</span></td>
             <td role="cell" class="desc">Gift given online<span class="paid-note">Given online</span></td>
             <td role="cell" data-label="Category">Contributions</td>
@@ -124,7 +135,7 @@
             <td role="cell" data-label="Balance" class="num bal">$350.00</td>
             <td role="cell" data-label="Receipt"><span class="none">&ndash;</span></td>
           </tr>
-          <tr role="row" data-kind="in" data-cat="contributions" data-year="2026" style="--o:8;--a:6;--s:7;--c:3;--p:4">
+          <tr role="row" data-kind="in" data-cat="contributions" data-year="2026" style="--o:8;--a:6;--s:8;--c:3;--p:4">
             <td role="cell" id="r2026-007" data-label="Date" class="date"><time datetime="2026-11-20">Nov 20, 2026</time> <span class="rowid">2026-007</span></td>
             <td role="cell" class="desc">Opening deposit to the checking account, by check</td>
             <td role="cell" data-label="Category">Contributions</td>
@@ -133,7 +144,7 @@
             <td role="cell" data-label="Balance" class="num bal">$100.00</td>
             <td role="cell" data-label="Receipt"><a href="receipts/2026/2026-007.pdf" target="_blank" rel="noopener">Receipt<span class="visually-hidden"> for 2026-007</span></a></td>
           </tr>
-          <tr role="row" data-kind="out" data-cat="filing-and-registration-fees" data-year="2026" style="--o:7;--a:3;--s:9;--c:7;--p:9">
+          <tr role="row" data-kind="out" data-cat="filing-and-registration-fees" data-year="2026" style="--o:7;--a:3;--s:10;--c:7;--p:9">
             <td role="cell" id="r2026-006" data-label="Date" class="date"><time datetime="2026-11-19">Nov 19, 2026</time> <span class="rowid">2026-006</span></td>
             <td role="cell" class="desc">Form 1023-EZ user fee (paid through Pay.gov)<span class="paid-note">Paid directly by donor</span></td>
             <td role="cell" data-label="Category">Filing and registration fees</td>
@@ -142,7 +153,7 @@
             <td role="cell" data-label="Balance" class="num bal">$0.00</td>
             <td role="cell" data-label="Receipt"><a href="receipts/2026/2026-006.pdf" target="_blank" rel="noopener">Receipt<span class="visually-hidden"> for 2026-006</span></a></td>
           </tr>
-          <tr role="row" data-kind="in" data-cat="contributions" data-year="2026" style="--o:6;--a:4;--s:10;--c:4;--p:5">
+          <tr role="row" data-kind="in" data-cat="contributions" data-year="2026" style="--o:6;--a:4;--s:11;--c:4;--p:5">
             <td role="cell" id="r2026-005" data-label="Date" class="date"><time datetime="2026-11-19">Nov 19, 2026</time> <span class="rowid">2026-005</span></td>
             <td role="cell" class="desc">Paid the IRS Form 1023-EZ user fee for the org<span class="paid-note">Paid directly by donor</span></td>
             <td role="cell" data-label="Category">Contributions</td>
@@ -151,7 +162,7 @@
             <td role="cell" data-label="Balance" class="num bal">$275.00</td>
             <td role="cell" data-label="Receipt"><span class="none">&ndash;</span></td>
           </tr>
-          <tr role="row" data-kind="out" data-cat="website-and-domain" data-year="2026" style="--o:5;--a:9;--s:3;--c:12;--p:2">
+          <tr role="row" data-kind="out" data-cat="website-and-domain" data-year="2026" style="--o:5;--a:9;--s:4;--c:13;--p:2">
             <td role="cell" id="r2026-004" data-label="Date" class="date"><time datetime="2026-11-18">Nov 18, 2026</time> <span class="rowid">2026-004</span></td>
             <td role="cell" class="desc">mercyworksoutreach.org domain, 3 years<span class="paid-note">Paid directly by donor</span></td>
             <td role="cell" data-label="Category">Website and domain</td>
@@ -160,7 +171,7 @@
             <td role="cell" data-label="Balance" class="num bal">$0.00</td>
             <td role="cell" data-label="Receipt"><a href="receipts/2026/2026-004.pdf" target="_blank" rel="noopener">Receipt<span class="visually-hidden"> for 2026-004</span></a></td>
           </tr>
-          <tr role="row" data-kind="in" data-cat="contributions" data-year="2026" style="--o:4;--a:10;--s:4;--c:5;--p:6">
+          <tr role="row" data-kind="in" data-cat="contributions" data-year="2026" style="--o:4;--a:10;--s:5;--c:5;--p:6">
             <td role="cell" id="r2026-003" data-label="Date" class="date"><time datetime="2026-11-18">Nov 18, 2026</time> <span class="rowid">2026-003</span></td>
             <td role="cell" class="desc">Paid the domain registration for the org<span class="paid-note">Paid directly by donor</span></td>
             <td role="cell" data-label="Category">Contributions</td>
@@ -169,7 +180,7 @@
             <td role="cell" data-label="Balance" class="num bal">$30.90</td>
             <td role="cell" data-label="Receipt"><span class="none">&ndash;</span></td>
           </tr>
-          <tr role="row" data-kind="out" data-cat="filing-and-registration-fees" data-year="2026" style="--o:3;--a:7;--s:5;--c:8;--p:10">
+          <tr role="row" data-kind="out" data-cat="filing-and-registration-fees" data-year="2026" style="--o:3;--a:7;--s:6;--c:8;--p:10">
             <td role="cell" id="r2026-002" data-label="Date" class="date"><time datetime="2026-11-18">Nov 18, 2026</time> <span class="rowid">2026-002</span></td>
             <td role="cell" class="desc">Articles of Incorporation filing fee<span class="paid-note">Paid directly by donor</span></td>
             <td role="cell" data-label="Category">Filing and registration fees</td>
@@ -178,7 +189,7 @@
             <td role="cell" data-label="Balance" class="num bal">$0.00</td>
             <td role="cell" data-label="Receipt"><a href="receipts/2026/2026-002.pdf" target="_blank" rel="noopener">Receipt<span class="visually-hidden"> for 2026-002</span></a></td>
           </tr>
-          <tr role="row" data-kind="in" data-cat="contributions" data-year="2026" style="--o:2;--a:8;--s:6;--c:6;--p:7">
+          <tr role="row" data-kind="in" data-cat="contributions" data-year="2026" style="--o:2;--a:8;--s:7;--c:6;--p:7">
             <td role="cell" id="r2026-001" data-label="Date" class="date"><time datetime="2026-11-18">Nov 18, 2026</time> <span class="rowid">2026-001</span></td>
             <td role="cell" class="desc">Paid the Articles of Incorporation filing fee for the org<span class="paid-note">Paid directly by donor</span></td>
             <td role="cell" data-label="Category">Contributions</td>

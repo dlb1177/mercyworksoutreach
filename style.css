@@ -577,6 +577,38 @@ h2.label::before { display: none; }
 .fin-table .date { white-space: nowrap; }
 .fin-table .pending, .fin-table .none { color: var(--slate); }
 .fin-table.totals { max-width: 684px; }
+/* Totals by category: one line per group, opened to show its categories */
+.cat-groups { max-width: 684px; margin-top: 10px; border-top: 2px solid var(--water-blue); }
+.cat-group { border-bottom: 1px solid var(--hairline); }
+.cat-group summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 14px 2px;
+  list-style: none;
+  cursor: pointer;
+  font-family: var(--font-heading);
+  font-weight: 500;
+  font-size: 1.2rem;
+  color: var(--deep-blue);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.cat-group summary::-webkit-details-marker { display: none; }
+.cat-group summary .cat-name::before {
+  content: "+";
+  display: inline-block;
+  width: 1.1em;
+  color: var(--mercy-blue);
+  font-family: var(--font-body);
+  font-weight: 600;
+}
+.cat-group[open] summary .cat-name::before { content: "\2212"; }
+.cat-group summary:hover .cat-name { color: var(--mercy-blue); }
+.cat-group summary:focus-visible { outline: 2px solid var(--mercy-blue); outline-offset: 2px; border-radius: 2px; }
+.cat-group .fin-table { margin: 0 0 12px; }
+.cat-group .fin-table td:first-child { padding-left: calc(2px + 1.4rem); }
+.cat-group .fin-table tr:last-child td { border-bottom: 0; }
 .rowid, .paid-note { display: block; font-size: 0.76rem; color: var(--slate); }
 
 ul.plain { margin: 0; padding-left: 1.2em; }

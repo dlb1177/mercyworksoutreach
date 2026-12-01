@@ -880,19 +880,25 @@ def render_summary(books, year, is_index):
         w('      <p class="note">Besides the cash in the bank, %s given online is on its way to the bank account.</p>' % money(t["in_transit"]))
 
     w('')
+    # Each group shows only its total until it is opened (Dylan, Dec 1, 2026). <details> needs no script.
     w('      <h2 id="categories">Totals by category</h2>')
-    w('      <table class="fin-table totals">')
-    w('        <thead><tr><th scope="col">Category</th><th scope="col" class="num">Amount</th></tr></thead>')
+    w('      <p class="note">Open a line to see its categories.</p>')
+    w('      <div class="cat-groups">')
     groups = [("Received", [k for k, v in books.categories.items() if v[0] == "in"], t["received"])]
     groups += [(fn, [k for k, v in books.categories.items() if v[1] == fn], -t["by_fn"][fn]) for fn in FUNCTIONS]
     for name, cats, total in groups:
-        w('        <tbody>')
-        w('          <tr class="group"><th scope="rowgroup" colspan="2">%s</th></tr>' % esc(name))
+        w('        <details class="cat-group">')
+        w('          <summary><span class="cat-name">%s</span> <span class="num">%s</span></summary>' % (esc(name), money(total)))
+        w('          <table class="fin-table totals">')
+        w('            <caption class="visually-hidden">%s, by category</caption>' % esc(name))
+        w('            <thead class="visually-hidden"><tr><th scope="col">Category</th><th scope="col" class="num">Amount</th></tr></thead>')
+        w('            <tbody>')
         for c in cats:
-            w('          <tr><td>%s</td><td class="num">%s</td></tr>' % (esc(c), money(t["by_cat"][c])))
-        w('          <tr class="subtotal"><td>Total %s</td><td class="num">%s</td></tr>' % (esc(name[0].lower() + name[1:]), money(total)))
-        w('        </tbody>')
-    w('      </table>')
+            w('              <tr><td>%s</td><td class="num">%s</td></tr>' % (esc(c), money(t["by_cat"][c])))
+        w('            </tbody>')
+        w('          </table>')
+        w('        </details>')
+    w('      </div>')
 
     n = len(books.rows)
     w('')

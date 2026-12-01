@@ -2,6 +2,7 @@ category,kind,form_990_function
 Contributions,in,n/a
 Grants,in,n/a
 Interest,in,n/a
+Other income,in,n/a
 Food,out,Program
 Clothing and blankets,out,Program
 Hygiene and first aid,out,Program
@@ -11,5 +12,6 @@ Filing and registration fees,out,Management and general
 Insurance,out,Management and general
 Bank fees,out,Management and general
 Website and domain,out,Management and general
+Other expense,out,Management and general
 Fundraising,out,Fundraising
 Transfers,transfer,n/a

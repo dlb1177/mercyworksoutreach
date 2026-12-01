@@ -11,3 +11,4 @@ id,date,category,counterparty,description,amount,method,balance,receipt,ref,appr
 2026-010,2026-11-28,Website and domain,Cloudflare,"Workers Paid plan, Nov 28 to Dec 27, 2026: volunteer sign-up and email",-5.00,bank,375.00,receipts/2026/2026-010.pdf,,
 2026-011,2026-11-30,Transfers,Zeffy,Payout of 2 online gifts sent to the bank,-280.00,zeffy,95.00,,,
 2026-012,2026-11-30,Transfers,Sunrise Banks,Payout of 2 online gifts received from Zeffy,280.00,bank,375.00,,2026-011,
+2026-013,2026-11-30,Other income,Stripe,"One-cent credit from Zeffy's processor, likely a payout account check",0.01,bank,375.01,,,
