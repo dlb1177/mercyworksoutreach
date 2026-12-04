@@ -3,10 +3,17 @@ G2026-001,2026-11-20,"Hand sanitizer, 2 oz bottles",100,90.00,"Price the donor p
 G2026-002,2026-11-20,"Mylar emergency blankets, 84 x 52 in",100,75.00,"Price the donor paid, before sales tax",Donor,donated-goods/G2026-001.pdf
 G2026-003,2026-11-20,"Instant hand warmers, 2-packs",200,120.00,"Price the donor paid, before sales tax",Donor,donated-goods/G2026-001.pdf
 G2026-004,2026-11-20,"Winter sets: hat, gloves and scarf, assorted colors",100,300.00,"Price the donor paid, before sales tax",Donor,donated-goods/G2026-001.pdf
-G2026-005,2026-12-03,"Great Value white bread, loaves",10,15.20,"Price the donor paid, before sales tax",Donor,donated-goods/G2026-005.pdf
-G2026-006,2026-12-03,"Great Value peanut butter, jars",2,13.04,"Price the donor paid, before sales tax",Donor,donated-goods/G2026-005.pdf
-G2026-007,2026-12-03,"Great Value grape jelly, jars",6,16.68,"Price the donor paid, before sales tax",Donor,donated-goods/G2026-005.pdf
-G2026-008,2026-12-03,"Great Value hot cocoa mix, 27.7 oz canisters",2,11.24,"Price the donor paid, before sales tax",Donor,donated-goods/G2026-005.pdf
-G2026-009,2026-12-03,"Great Value foam cups, packs",3,7.14,"Price the donor paid, before sales tax",Donor,donated-goods/G2026-005.pdf
-G2026-010,2026-12-03,"Great Value bags, packs",1,5.17,"Price the donor paid, before sales tax",Donor,donated-goods/G2026-005.pdf
-G2026-011,2026-12-03,"Kirkland Signature chewy protein bars, boxes",2,29.58,"Price the donor paid, before sales tax",Donor,donated-goods/G2026-005.pdf
+G2026-005,2026-11-24,"Great Value sandwich bags, packs",1,1.98,"Price the donor paid, before sales tax",Donor,donated-goods/G2026-005.pdf
+G2026-006,2026-11-24,"Welch's grape jelly, jars",6,17.82,"Price the donor paid, before sales tax",Donor,donated-goods/G2026-005.pdf
+G2026-007,2026-11-24,"Dixie 12 oz cups, 60-count packs",1,11.32,"Price the donor paid, before sales tax",Donor,donated-goods/G2026-005.pdf
+G2026-008,2026-11-24,"Great Value white bread, loaves",10,15.20,"Price the donor paid, before sales tax",Donor,donated-goods/G2026-005.pdf
+G2026-009,2026-11-24,"Great Value hot cocoa mix, 27.7 oz canisters",2,11.24,"Price the donor paid, before sales tax",Donor,donated-goods/G2026-005.pdf
+G2026-010,2026-11-24,"Great Value peanut butter, jars",3,19.56,"Price the donor paid, before sales tax",Donor,donated-goods/G2026-005.pdf
+G2026-011,2026-11-24,"Kirkland Signature chewy protein bars, boxes",2,29.58,"Price the donor paid, before sales tax",Donor,donated-goods/G2026-005.pdf
+G2026-012,2026-12-03,"Great Value white bread, loaves",10,15.20,"Price the donor paid, before sales tax",Donor,donated-goods/G2026-012.pdf
+G2026-013,2026-12-03,"Great Value peanut butter, jars",2,13.04,"Price the donor paid, before sales tax",Donor,donated-goods/G2026-012.pdf
+G2026-014,2026-12-03,"Great Value grape jelly, jars",6,16.68,"Price the donor paid, before sales tax",Donor,donated-goods/G2026-012.pdf
+G2026-015,2026-12-03,"Great Value hot cocoa mix, 27.7 oz canisters",2,11.24,"Price the donor paid, before sales tax",Donor,donated-goods/G2026-012.pdf
+G2026-016,2026-12-03,"Great Value foam cups, packs",3,7.14,"Price the donor paid, before sales tax",Donor,donated-goods/G2026-012.pdf
+G2026-017,2026-12-03,"Great Value bags, packs",1,5.17,"Price the donor paid, before sales tax",Donor,donated-goods/G2026-012.pdf
+G2026-018,2026-12-03,"Kirkland Signature chewy protein bars, boxes",2,29.58,"Price the donor paid, before sales tax",Donor,donated-goods/G2026-012.pdf
