@@ -183,6 +183,35 @@ class ZeffyTests(unittest.TestCase):
         self.assertNotIn("ATTENTION", "\n".join(zeffy.status(self.root)))
         self.assertEqual(11, len(self.rows()))
 
+    def test_a_gift_in_kind_is_tied_to_its_donated_goods_lines(self):
+        goods = self.root / ledger.GOODS
+        with open(goods, "a", newline="") as f:      # a second gift, two lines on one receipt
+            f.write('G2030-002,2030-02-10,"Socks, pairs",20,30.00,Price paid,Donor,donated-goods/G2030-001.pdf\n')
+            f.write('G2030-003,2030-02-10,"Hats",10,25.50,Price paid,Donor,donated-goods/G2030-001.pdf\n')
+        by_hand = [payment("a", "2030-01-21", 96, type="manual", method="inKind"),        # one line, a day apart
+                   payment("b", "2030-02-10", 55.50, type="manual", method="inKind"),     # two lines that add up
+                   payment("c", "2030-02-10", 40, type="manual", method="inKind"),        # no goods of that value
+                   payment("d", "2030-01-20", 96, type="manual", method="cash")]          # not in kind: never tied to goods
+        res, report = self.sync(by_hand)
+        self.assertIn("already in the Donated Goods log as G2030-001: the $96.00", report)
+        self.assertIn("already in the Donated Goods log as G2030-002 to G2030-003: the $55.50", report)
+        tied = {e["amount"] + " " + e["method"]: (e["ledger_ids"], e["waiting_on"]) for e in self.log()}
+        self.assertEqual(("G2030-001", ""), tied["96.00 inKind"])
+        self.assertEqual(("G2030-002 G2030-003", ""), tied["55.50 inKind"])
+        self.assertEqual(("", "deposit"), tied["40.00 inKind"])
+        self.assertEqual(("", "deposit"), tied["96.00 cash"])
+        self.assertEqual(2, len(res.attention))
+        self.assertEqual(2, "\n".join(zeffy.status(self.root)).count("ATTENTION"))
+        self.assertEqual(10, len(self.rows()))             # nothing was entered in the general ledger
+        # the same goods are never tied to a second payment
+        res, report = self.sync(by_hand + [payment("e", "2030-01-20", 96, type="manual", method="inKind")], today="2030-03-07")
+        self.assertNotIn("Donated Goods log as", report)
+        self.assertEqual(1, len(res.attention))
+        # a person can tie one to its goods by hand
+        fp = [e for e in self.log() if e["amount"] == "40.00"][0]["fingerprint"]
+        self.assertIn("Tied", "\n".join(zeffy.match(self.root, fp[:8], ["G2030-002"])))
+        self.check()
+
     def test_match_ties_a_payment_to_several_rows(self):
         self.sync([payment("a", "2030-01-20", 55, type="manual", method="inKind")])
         fp = self.log()[0]["fingerprint"]

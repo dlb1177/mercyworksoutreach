@@ -15,7 +15,8 @@ once an hour until Nov 21, 2026; the command and the names below kept the word h
     python3 tools/zeffy.py payout YYYY-MM-DD [--posted YYYY-MM-DD] [--amount 0.00]
                                                  a payout has reached the bank: clear it
     python3 tools/zeffy.py match <fingerprint> <ledger ids>
-                                                 say which ledger rows a payment is recorded as
+                                                 say which ledger rows (or Donated Goods lines)
+                                                 a payment is recorded as
     python3 tools/zeffy.py enter <fingerprint> "<label>"
                                                  enter a waiting online gift under a public label
 
@@ -34,6 +35,11 @@ Payments entered into Zeffy by hand (a cheque, cash, a gift in kind) never pass
 through Zeffy, so they are not entered from the feed: they reach the books the
 usual way, from the deposit slip or the receipt. sync ties each one to its ledger
 row when the amount and date make that unambiguous, and says so if it cannot.
+A gift of goods is not in the general ledger at all: it is in the Donated Goods
+log (financials/donated-goods.csv). sync ties a payment recorded in Zeffy as "in
+kind" to the Donated Goods lines of one gift (same document, same day) when their
+values add up to the payment and the dates are within five days. The log then
+carries those lines' ids (G2026-001 ...) where a ledger id would be.
 
 Left for a person, and reported once with "ATTENTION": refunds, failed and
 disputed payments, gifts from an organization (which need a public label), and
@@ -197,6 +203,38 @@ def ledger_rows(root):
         return list(csv.DictReader(f))
 
 
+def goods_gifts(root):
+    """The Donated Goods log as gifts: the lines that share a day and a document, with their total."""
+    path = Path(root) / ledger.GOODS
+    if not path.is_file():
+        return []
+    gifts = {}
+    with open(path, newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            try:
+                day, value = date.fromisoformat(r["date"]), Decimal(r["estimated_value"])
+            except (ValueError, ArithmeticError):
+                continue                       # ledger.py check reports a bad line; it is simply not matched here
+            g = gifts.setdefault((r["date"], r["document"] or r["id"]), {"day": day, "ids": [], "total": ZERO})
+            g["ids"].append(r["id"])
+            g["total"] += value
+    return list(gifts.values())
+
+
+def goods_for(root, e, matched):
+    """The ids of the one Donated Goods gift this in-kind payment records, or [] if none or more than one fits."""
+    if e["method"].lower() != "inkind":
+        return []
+    day = date.fromisoformat(e["date"])
+    fits = [g for g in goods_gifts(root)
+            if str(g["total"]) == e["amount"] and abs((g["day"] - day).days) <= 5 and not matched & set(g["ids"])]
+    return fits[0]["ids"] if len(fits) == 1 else []
+
+
+def id_range(ids):
+    return ids[0] if len(ids) == 1 else "%s to %s" % (ids[0], ids[-1])
+
+
 def closed_month(root):
     recs = Path(root) / "financials" / "reconciliations.csv"
     if not recs.is_file():
@@ -310,8 +348,15 @@ def sync(root, feed, today=None):
                 e["ledger_ids"], e["waiting_on"] = close[0]["id"], ""
                 matched.add(close[0]["id"])
                 res.lines.append("Entered in Zeffy by hand, already in the ledger as %s: the %s." % (close[0]["id"], what(e)))
+                continue
+            goods = goods_for(root, e, matched)
+            if goods:
+                # A gift of goods is in the Donated Goods log, never in the general ledger.
+                e["ledger_ids"], e["waiting_on"] = " ".join(goods), ""
+                matched.update(goods)
+                res.lines.append("Entered in Zeffy by hand, already in the Donated Goods log as %s: the %s." % (id_range(goods), what(e)))
             else:
-                wait(e, "deposit", "Entered in Zeffy by hand and not yet in the ledger: a %s. It reaches the books from the deposit slip or receipt. "
+                wait(e, "deposit", "Entered in Zeffy by hand and not yet in the ledger or the Donated Goods log: a %s. It reaches the books from the deposit slip or receipt. "
                      "If it is already recorded, run: python3 tools/zeffy.py match %s <ledger ids>" % (what(e), e["fingerprint"][:8]))
             continue
         if Decimal(e["refund"]) != 0:
@@ -361,7 +406,7 @@ def status(root):
         group = [e for e in open_ if e["payout_date"] == day]
         lines.append("  Paid out by Zeffy on %s: %s, $%s. When that deposit is on the bank statement, run: python3 tools/zeffy.py payout %s"
                      % (day, count(group), sum(open_amount(e) for e in group), day))
-    waiting = {"deposit": "entered in Zeffy by hand, not yet in the ledger",
+    waiting = {"deposit": "entered in Zeffy by hand, not yet in the ledger or the Donated Goods log",
                "label": "from an organization, needs a public label",
                "person": "needs a person to look"}
     for e in log:
@@ -400,14 +445,14 @@ def payout(root, day, posted=None, amount=None):
 
 
 def match(root, text, ids):
-    """Say which ledger rows a payment is recorded as. Nothing is waiting on it afterwards."""
+    """Say which ledger rows, or Donated Goods lines, a payment is recorded as. Nothing is waiting on it afterwards."""
     root = Path(root)
     log = read_log(root)
     e = find(log, text)
-    have = {r["id"] for r in ledger_rows(root)}
+    have = {r["id"] for r in ledger_rows(root)} | {i for g in goods_gifts(root) for i in g["ids"]}
     missing = [i for i in ids if i not in have]
     if missing:
-        raise ValueError("Not in the ledger: " + ", ".join(missing))
+        raise ValueError("Not in the ledger or the Donated Goods log: " + ", ".join(missing))
     e["ledger_ids"], e["waiting_on"] = " ".join(ids), ""
     write_log(root, log)
     return ["Tied the %s to %s." % (what(e), e["ledger_ids"])]
