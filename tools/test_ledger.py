@@ -138,6 +138,54 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(("paid-directly", "85.00"), (gift["method"], gift["balance"]))
         self.assertEqual(("paid-directly", "60.00"), (expense["method"], expense["balance"]))
 
+    def owed_repo(self):
+        """The clean year plus a reimbursable expense owed to a director, approval pending."""
+        root = self.repo()
+        ids = ledger.add_rows(root, [{"date": "2030-03-10", "category": "Clothing and blankets", "counterparty": "Director",
+                                      "description": "Hats bought with a director's card, to be reimbursed", "amount": "-50.00",
+                                      "method": "owed", "receipt": "auto", "approval": "Pending: written approval asked for 2030-03-10"}])
+        (root / "financials" / "receipts" / "2030" / (ids[0] + ".pdf")).write_bytes(b"%PDF-1.4 test")
+        return root, ids[0]
+
+    def test_an_owed_expense_lowers_the_balance_but_not_the_cash(self):
+        root, _ = self.owed_repo()
+        books = ledger.run_check(root, tracked=CLEAN_TRACKED)
+        self.assertEqual([], [p.rule for p in books.problems])
+        self.assertTrue(any("pending" in w for w in books.warnings))
+        t = books.totals(2030)
+        self.assertEqual(("380.05", "430.05", "50.00"), (books.rows[-1]["balance"], str(t["cash"]), str(t["owed"])))
+
+    def test_a_reimbursement_is_paid_only_after_approval_and_clears_what_is_owed(self):
+        root, owed_id = self.owed_repo()
+        pay = [{"date": "2030-03-20", "category": "Transfers", "counterparty": "Director",
+                "description": "Reimbursement paid from the bank", "amount": "-50.00", "method": "bank",
+                "approval": "Pending: not given yet"},
+               {"date": "2030-03-20", "category": "Transfers", "counterparty": "Director",
+                "description": "Reimbursement paid, clearing what was owed", "amount": "50.00", "method": "owed", "ref": "@0"}]
+        ledger.add_rows(root, pay)
+        rules, _ = self.rules_at(root)
+        self.assertEqual([8], rules)
+        path = root / ledger.LEDGER
+        path.write_text(path.read_text().replace("Pending: not given yet", "Written approval of two directors 2030-03-15", 1))
+        rules, books = self.rules_at(root)
+        self.assertEqual([], rules)
+        t = books.totals(2030)
+        self.assertEqual(("380.05", "0.00"), (str(t["cash"]), str(t["owed"])))
+
+    def test_more_cannot_be_paid_back_than_was_owed(self):
+        root, _ = self.owed_repo()
+        ledger.add_rows(root, [{"date": "2030-03-20", "category": "Transfers", "counterparty": "Director",
+                                "description": "Reimbursement paid from the bank", "amount": "-80.00", "method": "bank",
+                                "approval": "Written approval of two directors 2030-03-15"},
+                               {"date": "2030-03-20", "category": "Transfers", "counterparty": "Director",
+                                "description": "Reimbursement paid, clearing what was owed", "amount": "80.00", "method": "owed", "ref": "@0"}])
+        rules, _ = self.rules_at(root)
+        self.assertEqual([6], rules)
+
+    def rules_at(self, root):
+        books = ledger.run_check(root, tracked=list(CLEAN_TRACKED))
+        return sorted({p.rule for p in books.problems}), books
+
     # ---- build ----
 
     def test_build_writes_pages_only_when_check_passes(self):

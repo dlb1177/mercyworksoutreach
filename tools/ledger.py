@@ -33,17 +33,26 @@ What check verifies (the numbers are the rule numbers printed with each problem)
                          starting from 0.00. A paid-directly gift and its expense move
                          it up and back down, so each pair leaves it unchanged. The
                          balance is all funds: cash in the bank plus online gifts
-                         that Zeffy has not paid out yet
+                         that Zeffy has not paid out yet, less what is owed to a
+                         director for a reimbursement not yet paid
   6  Pairs               every paid-directly expense refs a paid-directly Contributions
                          row of the same date and opposite amount, and the reverse.
                          A payout from Zeffy is a pair of Transfers rows on one date:
                          the amount leaving Zeffy (method zeffy, negative) and the same
                          amount reaching the bank (method bank, positive, ref to the
-                         first). Zeffy can never have paid out more than was given
+                         first). Zeffy can never have paid out more than was given.
+                         A reimbursement paid from the bank is a pair of Transfers
+                         rows on one date: the amount leaving the bank (method bank,
+                         negative) and the same amount clearing what is owed (method
+                         owed, positive, ref to the first). More can never be paid
+                         back than was owed
   7  Receipts            every spending row has receipts/YYYY/<id>.pdf and the file
                          exists; every file in receipts/ belongs to exactly one row
   8  Approvals           filled on any payment over $500.00 and any payment to a
-                         director or officer (counterparty "Director")
+                         director or officer (counterparty "Director"). An approval
+                         asked for but not yet given is written "Pending: ..."; check
+                         warns about it, and a reimbursement cannot be paid from the
+                         bank while its approval is pending
   9  Reconciliation      each closed month's bank rows tie to its statement to the cent
   10 Privacy scan        no email addresses, phone numbers, runs of 9+ digits or
                          directors' names in the public files; a donor is named only
@@ -71,6 +80,11 @@ The method column says where the money moved:
   zeffy           through Zeffy, the online donation platform. A gift is recorded when
                   it is given; it is a payout receivable until Zeffy pays it out to the
                   bank. tools/zeffy.py enters these rows from Zeffy once a day
+  owed            a director paid for something the organization bought and is to be
+                  paid back (a reimbursement). The expense is recorded when it is
+                  incurred, with counterparty "Director"; until the bank pays it back
+                  it is a payable: it lowers the balance but not the cash in the bank.
+                  The repayment is a Transfers pair (rule 6)
 
 Rows are kept in date order. A row entered late goes in at its date (add_rows below),
 keeps the id it was given, and the balances after it are worked out again. Nothing can
@@ -104,7 +118,8 @@ APPROVAL_OVER = Decimal("500.00")
 WARN_CONTRIBUTIONS = Decimal("20000.00")   # MN Attorney General registration is at $25,000
 WARN_GROSS_RECEIPTS = Decimal("40000.00")  # Form 990-N limit is normally $50,000
 ZERO = Decimal("0.00")
-METHODS = ("bank", "paid-directly", "zeffy")
+METHODS = ("bank", "paid-directly", "zeffy", "owed")
+PENDING = "pending"   # an approval that starts with this word has been asked for, not given
 
 LEDGER = "financials/general-ledger.csv"
 LEDGER_COLS = ["id", "date", "category", "counterparty", "description", "amount",
@@ -432,7 +447,7 @@ class Books:
             if r["bal"] is None:
                 self.problem(1, where, 'The balance "%s" is not a number with two decimals.' % r["balance"], "Write it like 123.45.")
             if r["method"] not in METHODS:
-                self.problem(1, where, 'The method "%s" is not bank, paid-directly or zeffy.' % r["method"], "Use bank, paid-directly or zeffy.")
+                self.problem(1, where, 'The method "%s" is not bank, paid-directly, zeffy or owed.' % r["method"], "Use bank, paid-directly, zeffy or owed.")
             if not r["counterparty"]:
                 self.problem(1, where, "The counterparty is blank.", "Name the vendor, or use a donor label such as Donor.")
             if not r["description"] or len(r["description"]) >= 80:
@@ -509,6 +524,8 @@ class Books:
                     self.problem(8, where, "A payment over $500.00 needs an approval.", 'Fill approval with the approving action, such as "Written action 2027-02-03".')
                 elif "director" in r["counterparty"].lower() or "officer" in r["counterparty"].lower():
                     self.problem(8, where, "A payment to a director or officer needs an approval.", "Fill approval with the two disinterested directors' written approval.")
+            if r["approval"].lower().startswith(PENDING):
+                self.warn("%s: the approval is still pending (%s). Fill in the approval once it is given." % (where, r["approval"]))
 
         # Rule 6: paid-directly pairs
         refs_to = {}
@@ -533,33 +550,55 @@ class Books:
             else:
                 self.problem(6, where, "A paid-directly row must be a Contributions row or an expense.", "Use method bank, or change the category.")
 
-        # Rule 6, continued: gifts through Zeffy and their payouts to the bank
-        paid_to = {}
+        # Rule 6, continued: gifts through Zeffy and their payouts to the bank, and
+        # reimbursements owed to a director and paid back from the bank
+        refs_from = {}
         for r in rows:
-            if self.kind(r) == "transfer" and r["method"] == "bank" and r["ref"]:
-                paid_to.setdefault(r["ref"], []).append(r)
-        owed = ZERO                     # the payout receivable: given through Zeffy, not yet paid out
+            if self.kind(r) == "transfer" and r["method"] in ("bank", "owed") and r["ref"]:
+                refs_from.setdefault(r["ref"], []).append(r)
+        given = ZERO                    # the payout receivable: given through Zeffy, not yet paid out
+        payable = ZERO                  # owed to a director: incurred, not yet paid back
         for r in rows:
             where = r["_where"]
             if self.kind(r) == "transfer" and not self.is_reversal(r) and r["amt"] is not None:
+                t = by_id.get(r["ref"]) if r["ref"] else None
                 if r["method"] == "zeffy":
-                    n = len(paid_to.get(r["id"], []))
+                    n = len(refs_from.get(r["id"], []))
                     if r["amt"] > 0 or n != 1:
                         self.problem(6, where, "A payout leaving Zeffy must be negative and matched by exactly one Transfers row reaching the bank; this one has %d." % n, "Add the bank row for the same amount on the same date, with ref set to %s." % r["id"])
-                elif r["method"] == "bank":
-                    t = by_id.get(r["ref"])
+                elif r["method"] == "bank" and r["amt"] > 0:
                     if (t is None or self.kind(t) != "transfer" or t["method"] != "zeffy" or t["date"] != r["date"]
-                            or t["amt"] is None or t["amt"] != -r["amt"] or r["amt"] < 0):
+                            or t["amt"] is None or t["amt"] != -r["amt"]):
                         self.problem(6, where, "A payout reaching the bank must be positive, with a ref to the Transfers row leaving Zeffy on the same date for the same amount.", "Enter the pair together: the amount leaving Zeffy, then the same amount reaching the bank.")
+                elif r["method"] == "bank":
+                    n = len(refs_from.get(r["id"], []))
+                    if n != 1:
+                        self.problem(6, where, "A reimbursement leaving the bank must be matched by exactly one Transfers row clearing what is owed; this one has %d." % n, "Add the owed row for the same amount on the same date, with ref set to %s." % r["id"])
+                    if "director" in r["counterparty"].lower() or "officer" in r["counterparty"].lower():
+                        if not r["approval"] or r["approval"].lower().startswith(PENDING):
+                            self.problem(8, where, "A reimbursement to a director cannot be paid until it is approved.", "Fill approval with the two disinterested directors' written approval, given before the payment.")
+                elif r["method"] == "owed":
+                    if (r["amt"] < 0 or t is None or self.kind(t) != "transfer" or t["method"] != "bank" or t["date"] != r["date"]
+                            or t["amt"] is None or t["amt"] != -r["amt"]):
+                        self.problem(6, where, "A row clearing what is owed must be positive, with a ref to the Transfers row leaving the bank on the same date for the same amount.", "Enter the pair together: the amount leaving the bank, then the same amount clearing what is owed.")
                 else:
-                    self.problem(6, where, "A Transfers row must have method zeffy or bank.", "Change the method, or the category.")
+                    self.problem(6, where, "A Transfers row must have method zeffy, bank or owed.", "Change the method, or the category.")
             if r["method"] == "zeffy" and r["amt"] is not None:
                 if r["category"] in self.categories and self.kind(r) == "out":
                     self.problem(6, where, "Nothing is spent through Zeffy.", "Use method bank or paid-directly for spending.")
-                owed += r["amt"]
-                if owed < 0:
-                    self.problem(6, where, "This would mean Zeffy has paid out %s more than was given through it." % -owed, "Find the online gift that has not been entered, or correct the payout amount.")
-                    owed = ZERO
+                given += r["amt"]
+                if given < 0:
+                    self.problem(6, where, "This would mean Zeffy has paid out %s more than was given through it." % -given, "Find the online gift that has not been entered, or correct the payout amount.")
+                    given = ZERO
+            if r["method"] == "owed" and r["amt"] is not None and r["category"] in self.categories:
+                if self.kind(r) == "in":
+                    self.problem(6, where, "Nothing is received as owed.", "Use method owed only for a reimbursable expense and its repayment.")
+                elif self.kind(r) == "out" and not self.is_reversal(r) and "director" not in r["counterparty"].lower() and "officer" not in r["counterparty"].lower():
+                    self.problem(6, where, "An owed expense is a reimbursement, so its counterparty is the person to be paid back.", 'Set counterparty to "Director" (or the officer), and name the vendor in the description.')
+                payable += r["amt"]
+                if payable > 0:
+                    self.problem(6, where, "This would mean %s more was paid back than was owed." % payable, "Find the owed expense that has not been entered, or correct the repayment amount.")
+                    payable = ZERO
 
     def check_orphan_receipts(self):
         base = self.fin / "receipts"
@@ -686,6 +725,8 @@ class Books:
                 "cash": self.bank_balance(month_end(year, 12)),
                 "in_transit": sum((r["amt"] for r in self.rows if r["method"] == "zeffy" and r["amt"] is not None
                                    and r["d"] is not None and r["d"].year <= year), ZERO),
+                "owed": -sum((r["amt"] for r in self.rows if r["method"] == "owed" and r["amt"] is not None
+                              and r["d"] is not None and r["d"].year <= year), ZERO),
                 "share": (by_fn["Program"] * 100 / spent) if spent > 0 else None}
 
     def add_warnings(self):
@@ -878,6 +919,8 @@ def render_summary(books, year, is_index):
     w('      </dl>')
     if t["in_transit"] != 0:
         w('      <p class="note">Besides the cash in the bank, %s given online is on its way to the bank account.</p>' % money(t["in_transit"]))
+    if t["owed"] != 0:
+        w('      <p class="note">We also owe %s to a director who paid for supplies with their own money, to be paid back from the bank once the board approves. It is counted as spent.</p>' % money(t["owed"]))
 
     w('')
     # Each group shows only its total until it is opened (Dylan, Dec 1, 2026). <details> needs no script.
@@ -1037,6 +1080,8 @@ def render_ledger(books):
                 note = '<span class="paid-note">Paid directly by donor</span>'
             elif r["method"] == "zeffy" and books.kind(r) != "transfer":
                 note = '<span class="paid-note">Given online</span>'
+            elif r["method"] == "owed" and books.kind(r) != "transfer":
+                note = '<span class="paid-note">To be paid back</span>'
             if r["receipt"] and r["id"] in books.pending_receipts:
                 receipt = '<span class="pending">Pending</span>'
             elif r["receipt"]:
@@ -1066,6 +1111,8 @@ def render_ledger(books):
         w('      <p class="note"><strong>Paid directly by donor.</strong> A donor paid this bill with their own money and did not ask for it back. The gift and the expense are both recorded, so the balance rises and falls by the same amount.</p>')
     if any(r["method"] == "zeffy" for r in rows):
         w('      <p class="note"><strong>Given online.</strong> Online gifts are collected by Zeffy, our donation platform, and paid out to the bank account later. A gift is recorded on the day it is given. Until the payout arrives it is part of the balance but not yet cash in the bank.</p>')
+    if any(r["method"] == "owed" for r in rows):
+        w('      <p class="note"><strong>To be paid back.</strong> A director paid for this with their own money and is to be reimbursed. The expense is recorded when it is incurred and lowers the balance; the cash leaves the bank only when the reimbursement is paid, after the other directors approve it.</p>')
 
     # The rules that depend on what is in the ledger: one per category and one per year.
     hide = '.fin:has([name="%s"][value="%s"]:checked) .sortable tr[data-%s]:not([data-%s="%s"]) { display: none; }'
@@ -1280,7 +1327,7 @@ def cmd_summary(root, year):
         print("The ledger has no rows dated %d." % year)
         return 1
     t = books.totals(year)
-    print("Mercy Works Outreach, %d year to date (cash basis)\n" % year)
+    print("Mercy Works Outreach, %d year to date (cash basis, plus reimbursements owed)\n" % year)
     width = max(len(c) for c in books.categories) + 2
     for c, (kind, fn) in books.categories.items():
         print("  %-*s %12s   %s" % (width, c, money(t["by_cat"][c]).replace("−", "-"), "money in" if kind == "in" else fn))
@@ -1292,6 +1339,7 @@ def cmd_summary(root, year):
     print("  Share spent on programs: %s" % ("n/a" if t["share"] is None else "%.1f%%" % t["share"]))
     print("  Cash in the bank: %s" % money(t["cash"]))
     print("  Online gifts not yet paid out by Zeffy (payout receivable): %s" % money(t["in_transit"]))
+    print("  Owed to a director, reimbursement not yet paid (payable): %s" % money(t["owed"]))
     print("  Contributions year to date, cash and goods: %s  (Attorney General registration at $25,000)" % money(t["by_cat"].get("Contributions", ZERO) + t["goods_value"]))
     print("  Form 990-N: gross receipts must normally be $50,000 or less; now %s" % money(t["received"] + t["goods_value"]))
     if books.on_hand:
