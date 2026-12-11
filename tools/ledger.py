@@ -727,6 +727,8 @@ class Books:
                                    and r["d"] is not None and r["d"].year <= year), ZERO),
                 "owed": -sum((r["amt"] for r in self.rows if r["method"] == "owed" and r["amt"] is not None
                               and r["d"] is not None and r["d"].year <= year), ZERO),
+                "owed_pending": any(r["method"] == "owed" and r["approval"].lower().startswith(PENDING)
+                                    for r in self.rows if r["d"] is not None and r["d"].year <= year),
                 "share": (by_fn["Program"] * 100 / spent) if spent > 0 else None}
 
     def add_warnings(self):
@@ -920,7 +922,8 @@ def render_summary(books, year, is_index):
     if t["in_transit"] != 0:
         w('      <p class="note">Besides the cash in the bank, %s given online is on its way to the bank account.</p>' % money(t["in_transit"]))
     if t["owed"] != 0:
-        w('      <p class="note">We also owe %s to a director who paid for supplies with their own money, to be paid back from the bank once the board approves. It is counted as spent.</p>' % money(t["owed"]))
+        when = "once the other directors approve" if t["owed_pending"] else "as approved by the other directors"
+        w('      <p class="note">We also owe %s to a director who paid for supplies with their own money, to be paid back from the bank %s. It is counted as spent.</p>' % (money(t["owed"]), when))
 
     w('')
     # Each group shows only its total until it is opened (Dylan, Dec 1, 2026). <details> needs no script.
@@ -1112,7 +1115,7 @@ def render_ledger(books):
     if any(r["method"] == "zeffy" for r in rows):
         w('      <p class="note"><strong>Given online.</strong> Online gifts are collected by Zeffy, our donation platform, and paid out to the bank account later. A gift is recorded on the day it is given. Until the payout arrives it is part of the balance but not yet cash in the bank.</p>')
     if any(r["method"] == "owed" for r in rows):
-        w('      <p class="note"><strong>To be paid back.</strong> A director paid for this with their own money and is to be reimbursed. The expense is recorded when it is incurred and lowers the balance; the cash leaves the bank only when the reimbursement is paid, after the other directors approve it.</p>')
+        w('      <p class="note"><strong>To be paid back.</strong> A director paid for this with their own money and is to be reimbursed. The expense is recorded when it is incurred and lowers the balance; the cash leaves the bank only when the reimbursement is paid. A reimbursement to a director needs the written approval of the other directors before it is paid.</p>')
 
     # The rules that depend on what is in the ledger: one per category and one per year.
     hide = '.fin:has([name="%s"][value="%s"]:checked) .sortable tr[data-%s]:not([data-%s="%s"]) { display: none; }'
