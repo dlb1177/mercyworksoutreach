@@ -36,13 +36,14 @@
     <main class="fin">
       <h1 class="title">Inventory</h1>
       <p class="fin-lead">What Mercy Works Outreach has on hand to give out, and what has already gone out.</p>
-      <p class="fin-status">As of November 27, 2026 &middot; <a href="inventory-log.csv">Download the inventory log as CSV</a></p>
+      <p class="fin-status">As of December 16, 2026 &middot; <a href="inventory-log.csv">Download the inventory log as CSV</a></p>
 
       <h2 id="on-hand">On hand</h2>
       <table class="fin-table totals">
         <thead><tr><th scope="col">Item</th><th scope="col" class="num">Added</th><th scope="col" class="num">Given out</th><th scope="col" class="num">On hand</th></tr></thead>
         <tbody>
-          <tr><td>Winter Care Kit <span class="rowid">kits</span></td><td class="num">100</td><td class="num">100</td><td class="num"><strong>0</strong></td></tr>
+          <tr><td>Emergency blanket <span class="rowid">blankets</span></td><td class="num">50</td><td class="num">0</td><td class="num"><strong>50</strong></td></tr>
+          <tr><td>Winter Care Kit <span class="rowid">kits</span></td><td class="num">150</td><td class="num">100</td><td class="num"><strong>50</strong></td></tr>
         </tbody>
       </table>
 
@@ -51,14 +52,57 @@
       <table class="fin-table ledger stack">
         <thead><tr><th scope="col">Date</th><th scope="col">Item</th><th scope="col">What happened</th><th scope="col" class="num">Quantity</th><th scope="col" class="num">On hand after</th><th scope="col">From or to</th></tr></thead>
         <tbody>
+          <tr class="group"><th scope="rowgroup" colspan="6">December 2026</th></tr>
+          <tr id="sS2026-012">
+            <td data-label="Date" class="date"><time datetime="2026-12-16">Dec 16</time> <span class="rowid">S2026-012</span></td>
+            <td class="desc">Emergency blanket</td>
+            <td data-label="What happened">Received</td>
+            <td data-label="Quantity" class="num">+100</td>
+            <td data-label="On hand after" class="num">100</td>
+            <td data-label="From or to"><a href="../financials/ledger.html#r2026-019">Purchase</a><span class="paid-note">1 case of 100</span></td>
+          </tr>
+          <tr id="sS2026-015">
+            <td data-label="Date" class="date"><time datetime="2026-12-16">Dec 16</time> <span class="rowid">S2026-015</span></td>
+            <td class="desc">Winter Care Kit</td>
+            <td data-label="What happened">Packed</td>
+            <td data-label="Quantity" class="num">+50</td>
+            <td data-label="On hand after" class="num">50</td>
+            <td data-label="From or to"><a href="../financials/donated-goods.html">Donated goods</a> and <a href="../financials/ledger.html">purchases</a></td>
+          </tr>
+          <tr id="sS2026-017">
+            <td data-label="Date" class="date"><time datetime="2026-12-16">Dec 16</time> <span class="rowid">S2026-017</span></td>
+            <td class="desc">Emergency blanket</td>
+            <td data-label="What happened">Packed</td>
+            <td data-label="Quantity" class="num">−50</td>
+            <td data-label="On hand after" class="num">50</td>
+            <td data-label="From or to">Packed into: Winter Care Kit</td>
+          </tr>
+        </tbody>
+        <tbody>
           <tr class="group"><th scope="rowgroup" colspan="6">November 2026</th></tr>
+          <tr id="sS2026-002">
+            <td data-label="Date" class="date"><time datetime="2026-11-20">Nov 20</time> <span class="rowid">S2026-002</span></td>
+            <td class="desc">Emergency blanket</td>
+            <td data-label="What happened">Received</td>
+            <td data-label="Quantity" class="num">+100</td>
+            <td data-label="On hand after" class="num">100</td>
+            <td data-label="From or to"><a href="../financials/donated-goods.html#gG2026-002">Donated goods</a><span class="paid-note">1 case of 100</span></td>
+          </tr>
           <tr id="sS2026-005">
             <td data-label="Date" class="date"><time datetime="2026-11-22">Nov 22</time> <span class="rowid">S2026-005</span></td>
             <td class="desc">Winter Care Kit</td>
             <td data-label="What happened">Packed</td>
             <td data-label="Quantity" class="num">+100</td>
             <td data-label="On hand after" class="num">100</td>
-            <td data-label="From or to"><a href="../financials/donated-goods.html">Donated goods</a></td>
+            <td data-label="From or to"><a href="../financials/donated-goods.html">Donated goods</a> and <a href="../financials/ledger.html">purchases</a></td>
+          </tr>
+          <tr id="sS2026-007">
+            <td data-label="Date" class="date"><time datetime="2026-11-22">Nov 22</time> <span class="rowid">S2026-007</span></td>
+            <td class="desc">Emergency blanket</td>
+            <td data-label="What happened">Packed</td>
+            <td data-label="Quantity" class="num">−100</td>
+            <td data-label="On hand after" class="num">0</td>
+            <td data-label="From or to">Packed into: Winter Care Kit</td>
           </tr>
           <tr id="sS2026-010">
             <td data-label="Date" class="date"><time datetime="2026-11-27">Nov 27</time> <span class="rowid">S2026-010</span></td>
