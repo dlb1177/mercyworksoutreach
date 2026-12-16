@@ -22,5 +22,7 @@ id,date,category,counterparty,description,amount,method,balance,receipt,ref,appr
 2026-023,2026-12-12,Contributions,Individual donor,Gift given online,150.00,zeffy,680.44,,,
 2026-024,2026-12-13,Contributions,Individual donor,Gift given online,100.00,zeffy,780.44,,,
 2026-025,2026-12-13,Contributions,Individual donor,Gift given online,25.00,zeffy,805.44,,,
+2026-026,2026-12-14,Transfers,Zeffy,Payout of 5 online gifts sent to the bank,-398.55,zeffy,406.89,,,
+2026-027,2026-12-14,Transfers,Sunrise Banks,Payout of 5 online gifts received from Zeffy,398.55,bank,805.44,,2026-026,
 2026-020,2026-12-16,Transfers,Director,Check 2346: pays back reimbursement 2026-019 (winter kit supplies),-363.12,bank,442.32,,,"Written approval by email of the two other directors, 2026-12-11 (2026-019)"
 2026-021,2026-12-16,Transfers,Director,Reimbursement for 2026-019 paid back by check 2346,363.12,owed,805.44,,2026-020,
