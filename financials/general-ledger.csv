@@ -18,5 +18,9 @@ id,date,category,counterparty,description,amount,method,balance,receipt,ref,appr
 2026-017,2026-12-09,Contributions,Individual donor,Gift given online,292.50,zeffy,763.56,,,
 2026-018,2026-12-10,Contributions,Individual donor,Gift given online,10.00,zeffy,773.56,,,
 2026-019,2026-12-11,Other program supplies,Director,"BagsInBulk: supplies for 50 Winter Care Kits, to be reimbursed",-363.12,owed,410.44,receipts/2026/2026-019.pdf,,"Written approval by email of the two other directors, 2026-12-11"
-2026-020,2026-12-16,Transfers,Director,Check 2346: pays back reimbursement 2026-019 (winter kit supplies),-363.12,bank,47.32,,,"Written approval by email of the two other directors, 2026-12-11 (2026-019)"
-2026-021,2026-12-16,Transfers,Director,Reimbursement for 2026-019 paid back by check 2346,363.12,owed,410.44,,2026-020,
+2026-022,2026-12-12,Contributions,Individual donor,Gift given online,120.00,zeffy,530.44,,,
+2026-023,2026-12-12,Contributions,Individual donor,Gift given online,150.00,zeffy,680.44,,,
+2026-024,2026-12-13,Contributions,Individual donor,Gift given online,100.00,zeffy,780.44,,,
+2026-025,2026-12-13,Contributions,Individual donor,Gift given online,25.00,zeffy,805.44,,,
+2026-020,2026-12-16,Transfers,Director,Check 2346: pays back reimbursement 2026-019 (winter kit supplies),-363.12,bank,442.32,,,"Written approval by email of the two other directors, 2026-12-11 (2026-019)"
+2026-021,2026-12-16,Transfers,Director,Reimbursement for 2026-019 paid back by check 2346,363.12,owed,805.44,,2026-020,
