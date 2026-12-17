@@ -15,7 +15,7 @@ Dylan Brown, CPA, is the founder and treasurer. He is not a web developer. Expla
 Run from the repo root. Python 3 standard library only; nothing to install.
 
 ```
-python3 -m unittest tools/test_ledger.py tools/test_zeffy.py   all tests (29)
+python3 -m unittest tools/test_ledger.py tools/test_zeffy.py   all tests (30)
 python3 tools/ledger.py check      check the books against all 13 rules; writes nothing
 python3 tools/ledger.py build      check, then rewrite the pages under financials/ and inventory/
 python3 tools/ledger.py summary    the books at a glance
@@ -55,6 +55,7 @@ The PDF redaction scripts in `tools/mac/` need macOS. Elsewhere, use another too
 - Never link to or mention the GitHub history on the site.
 - Never edit a ledger row in a closed month, reuse an id, or force a balance. Enter rows with `ledger.add_rows()`.
 - Never change or remove a row of the inventory log (`inventory/inventory-log.csv`) unless Dylan asks. Stock is given out as kits: packing and giving out are new rows (`context.md` section 5).
+- Describe goods bought or given for an outreach (other than stock) as "Outreach supplies" in public files, never item by item, and keep their itemized receipts in `Books/`, unpublished: a gift of them has no document, and a purchase has receipt `Books` (`context.md` section 5). Amounts, dates and quantities stay exact.
 - Never add a donate button, a ledger category or a menu item unless Dylan asks.
 - Never rewrite git history or force-push unless Dylan asks.
 - The full list is `context.md` section 8.

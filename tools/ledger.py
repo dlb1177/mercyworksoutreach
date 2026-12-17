@@ -47,7 +47,10 @@ What check verifies (the numbers are the rule numbers printed with each problem)
                          owed, positive, ref to the first). More can never be paid
                          back than was owed
   7  Receipts            every spending row has receipts/YYYY/<id>.pdf and the file
-                         exists; every file in receipts/ belongs to exactly one row
+                         exists; every file in receipts/ belongs to exactly one row.
+                         One exception: a spending row whose description starts
+                         "Outreach supplies" may have receipt "Books", meaning the
+                         itemized receipt is kept in Books/ and not published
   8  Approvals           filled on any payment over $500.00 and any payment to a
                          director or officer (counterparty "Director"). An approval
                          asked for but not yet given is written "Pending: ..."; check
@@ -119,6 +122,8 @@ WARN_CONTRIBUTIONS = Decimal("20000.00")   # MN Attorney General registration is
 WARN_GROSS_RECEIPTS = Decimal("40000.00")  # Form 990-N limit is normally $50,000
 ZERO = Decimal("0.00")
 METHODS = ("bank", "paid-directly", "zeffy", "owed")
+PRIVATE_RECEIPT = "Books"          # receipt kept in Books/, not published (outreach supplies only)
+OUTREACH_SUPPLIES = "Outreach supplies"
 PENDING = "pending"   # an approval that starts with this word has been asked for, not given
 
 LEDGER = "financials/general-ledger.csv"
@@ -509,7 +514,10 @@ class Books:
 
             # Rule 7: receipts
             want_receipt = "receipts/%s/%s.pdf" % (r["id"][:4], r["id"])
-            if self.is_spending(r) and r["receipt"] != want_receipt:
+            if r["receipt"] == PRIVATE_RECEIPT:
+                if not (self.is_spending(r) and r["description"].startswith(OUTREACH_SUPPLIES)):
+                    self.problem(7, where, 'Only a spending row described as "%s" may keep its receipt in Books/ instead of publishing it.' % OUTREACH_SUPPLIES, "Set receipt to %s and publish the redacted receipt there." % want_receipt)
+            elif self.is_spending(r) and r["receipt"] != want_receipt:
                 self.problem(7, where, 'A spending row needs its receipt path, which should be %s.' % want_receipt, "Set receipt to %s and publish the redacted receipt there." % want_receipt)
             elif r["receipt"]:
                 if r["receipt"] != want_receipt:
@@ -1085,7 +1093,9 @@ def render_ledger(books):
                 note = '<span class="paid-note">Given online</span>'
             elif r["method"] == "owed" and books.kind(r) != "transfer":
                 note = '<span class="paid-note">To be paid back</span>'
-            if r["receipt"] and r["id"] in books.pending_receipts:
+            if r["receipt"] == PRIVATE_RECEIPT:
+                receipt = '<span class="none">On file</span>'
+            elif r["receipt"] and r["id"] in books.pending_receipts:
                 receipt = '<span class="pending">Pending</span>'
             elif r["receipt"]:
                 receipt = '<a href="%s" target="_blank" rel="noopener">Receipt<span class="visually-hidden"> for %s</span></a>' % (esc(r["receipt"]), esc(r["id"]))

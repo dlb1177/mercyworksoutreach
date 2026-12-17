@@ -290,6 +290,29 @@ class LedgerTests(unittest.TestCase):
         finally:
             ledger.run_check = lambda r, tracked=None: ledger.Books(r, tracked).run()
 
+    def test_outreach_supplies_may_keep_the_receipt_in_books(self):
+        root = self.repo()
+        path = root / "financials" / "general-ledger.csv"
+        text = path.read_text()
+        text = text.replace("Corner Grocery,Sandwich supplies,-40.00,bank,60.00,receipts/2030/2030-002.pdf",
+                            "Corner Grocery,Outreach supplies,-40.00,bank,60.00,Books")
+        path.write_text(text)
+        (root / "financials" / "receipts" / "2030" / "2030-002.pdf").unlink()
+        books = ledger.run_check(root, tracked=list(CLEAN_TRACKED))
+        self.assertEqual([], [str(p) for p in books.problems])
+        original = ledger.run_check
+        ledger.run_check = lambda r, tracked=None: ledger.Books(r, CLEAN_TRACKED).run()
+        try:
+            _, blocking, _ = ledger.build(root)
+        finally:
+            ledger.run_check = original
+        self.assertEqual([], blocking)
+        self.assertIn('<span class="none">On file</span>', (root / "financials" / "ledger.html").read_text())
+        # any other spending row must still publish its receipt
+        path.write_text(text.replace("Outreach supplies,-40.00", "Sandwich supplies,-40.00"))
+        books = ledger.run_check(root, tracked=list(CLEAN_TRACKED))
+        self.assertEqual([7], sorted({p.rule for p in books.problems}))
+
 
 if __name__ == "__main__":
     unittest.main()
