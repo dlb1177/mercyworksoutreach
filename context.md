@@ -55,16 +55,16 @@ GitHub is the working copy of the site (his decision, Nov 23, 2026). Private rec
 - **Bank:** one checking account at Sunrise Banks, opened Nov 20, 2026. Online gifts are taken through Zeffy (section 6).
 
 ### Purpose (bylaws Section 1.3, summarized)
-The main work is giving out food, clothing, blankets and hygiene items to people in need. Volunteers also offer prayer, Bibles and devotional materials to anyone who wants them. The draft bylaws word the purpose a little more broadly than today's work, to leave room to grow later.
+The main work is giving out food, clothing, blankets and hygiene items to people in need. Volunteers also offer prayer, Bibles and devotional materials to anyone who wants them. The bylaws word the purpose a little more broadly than today's work, to leave room to grow later.
 
 ### How an outreach morning runs (from the Nov 19 minutes)
 Volunteers attend 7:00 a.m. Mass with the Missionaries of Charity at their convent, then drive out to give out supplies, finishing by about 10:00 a.m. The work began in August 2025, before the organization existed.
 
 ### Governance
-- **Directors (since Nov 19, 2026):** JM, Dylan Brown and Amara Miller. Draft bylaws: 3 to 7 directors, staggered two-year terms, a majority not related to each other.
+- **Directors (since Nov 19, 2026):** JM, Dylan Brown and Amara Miller. Bylaws: 3 to 7 directors, staggered two-year terms, a majority not related to each other.
 - **Officers (elected Nov 19, 2026):** JM, president; Dylan Brown, secretary and treasurer. One person may be both secretary and treasurer, but the president cannot be the treasurer.
 - **Money safeguards**, adopted as board policy in the written action authorizing the bank account (Nov 19, 2026): any payment over $500 needs both signers; no one approves a payment to themselves, a relative or their own business; the president reviews and initials the bank statement each month; any director may see the records.
-- **Bylaws and a conflict-of-interest policy are drafted but not yet adopted.**
+- **Bylaws adopted Dec 22, 2026,** by a unanimous written action of all three directors under bylaws Section 4.8 and Minn. Stat. § 317A.239, signed through Adobe Acrobat Sign (JM Dec 14, Dylan Brown Dec 14, Amara Miller Dec 22; effective on the last signature). Before signing, at JM's request, two sentences were reworded for plain English (4.4 Notice: what attending a meeting means for notice; 9.3 Gifts: gifts for a specific purpose). **The conflict-of-interest policy is part of the bylaws:** Section 7.1 makes Sections 7.2 to 7.5 the written policy (Minn. Stat. § 317A.255), effective on adoption, with no separate document. Section 7.1 also asks each director and officer to disclose possible conflicts on taking office and at each annual meeting, recorded in the minutes.
 
 ### Formation status (as of Dec 22, 2026)
 | # | Step | Status |
@@ -74,7 +74,7 @@ Volunteers attend 7:00 a.m. Mass with the Missionaries of Charity at their conve
 | 3 | Get an EIN from the IRS | ✅ Assigned Nov 18, 2026 |
 | 4 | Choose the board of directors | ✅ Done: three initial directors |
 | 5 | Incorporator's written action electing the board | ✅ Signed by the incorporator and all three directors Nov 19, 2026; published |
-| 6 | Organize the board: adopt bylaws and a conflict-of-interest policy, elect officers, approve a bank account | ⏳ An introductory meeting was held Nov 19, 2026 (no votes); officers were elected and the bank account authorized by written actions the same day. **Still to do: adopt the bylaws and the conflict-of-interest policy** |
+| 6 | Organize the board: adopt bylaws and a conflict-of-interest policy, elect officers, approve a bank account | ✅ Done. An introductory meeting was held Nov 19, 2026 (no votes); officers were elected and the bank account authorized by written actions the same day. The bylaws, which include the conflict-of-interest policy (Section 7.1), were adopted by unanimous written action effective Dec 22, 2026; published |
 | 7 | Open a bank account | ✅ Opened at Sunrise Banks Nov 20, 2026, with a $100.00 deposit |
 | 8 | Apply for 501(c)(3) recognition on IRS Form 1023-EZ ($275) | ✅ Filed Nov 19, 2026. ✅ **Approved:** IRS determination letter (Letter 947) dated Dec 8, 2026, received Dec 22, 2026: exempt under 501(c)(3) effective Nov 18, 2026; public charity under 170(b)(1)(A)(vi); contributions deductible; Form 990-series filing required; no addendum. Published on Tax Documents |
 | 9 | Minnesota Attorney General, and Minnesota sales tax exemption | Attorney General: ✅ the Charitable Organization Exemption Form (used in place of registration while yearly contributions stay under $25,000) was emailed Nov 21, 2026 with a financial statement. The organization must tell the Attorney General if it stops qualifying. **Sales tax exemption:** ⏳ Form ST16 (charitable organization) mailed to the Minnesota Department of Revenue Dec 22, 2026; approval takes up to 60 days. Once approved, give vendors Form ST3. Purchases a director makes and is paid back for stay taxable even then |
@@ -167,8 +167,8 @@ Until Nov 28, 2026 the sign-up and schedule links went to a legacy SignUpGenius 
 #### Records
 The old Info page without its volunteer and impact sections (Nov 28, 2026). A visible heading and one sentence ("The books and the governing documents of Mercy Works Outreach, open to anyone."), then two sections. (A "New and still forming" notice, an inline SVG warning triangle in Mercy Blue, sat under the sentence until Dec 22, 2026; Dylan had it removed because the organization now has a good amount of data and history. Do not add it back.)
 1. **Finance:** Financial Ledger, Inventory, Tax Documents.
-2. **Governance** (called "Documents" until Nov 20, 2026): Articles of Incorporation, Current Board Leadership, Board Actions and Meeting Minutes. Names only, no descriptions.
-Then one line, "Still to come": impact updates and newsletters, quarterly financial reports, the bylaws, guiding principles and organization policies. The Impact section will come back as its own section when there is a first update to show.
+2. **Governance** (called "Documents" until Nov 20, 2026): Articles of Incorporation, Bylaws (added Dec 22, 2026), Current Board Leadership, Board Actions and Meeting Minutes. Names only, no descriptions.
+Then one line, "Still to come": impact updates and newsletters, quarterly financial reports, guiding principles and organization policies. The Impact section will come back as its own section when there is a first update to show.
 
 #### Contact
 Reached from the footer of every page, not from the menu (Nov 28, 2026). Email and mailing address only, with a sentence that there is no phone number and that both go to a shared office. The map is a static image made once from OpenStreetMap tiles with a pin at the office, so no map service loads on the site. Keep the "© OpenStreetMap contributors" credit under it. Never embed Google Maps or any live map; the plain link to Google Maps is fine.
@@ -190,7 +190,7 @@ Rebuilt on Nov 23, 2026. Dylan asked for the page to show Zeffy's embedded versi
 Kept very basic: one sentence, then one list of the directors with no separate officers section. Each name is in the heading face (EB Garamond Medium, Deep Blue) with a title under it in the tagline's face (EB Garamond Regular, Slate): the officer's role, or "Director". Names and roles only.
 
 #### Board Actions and Meeting Minutes
-One row per written action or set of minutes, in date order with the **newest first** (Dylan asked, Nov 23, 2026; it was oldest first before; documents of the same date are listed with the later one first), each with the date of the meeting or the date the action took effect. Only signed documents are published. A document that is out for signature is listed by name without a link, marked "Pending signatures". Published, all dated Nov 19, 2026: Written Action of the Sole Incorporator; Unanimous Written Action: Election of Officers; Unanimous Written Action: Authorization of Bank Account. **The Minutes of the Introductory Meeting of the Initial Directors (Nov 19, 2026) were taken off the site on Dec 17, 2026 at Dylan's direction, with their file;** the signed original is kept privately. Minutes of later meetings are published as usual.
+One row per written action or set of minutes, in date order with the **newest first** (Dylan asked, Nov 23, 2026; it was oldest first before; documents of the same date are listed with the later one first), each with the date of the meeting or the date the action took effect. Only signed documents are published. A document that is out for signature is listed by name without a link, marked "Pending signatures". Published: Unanimous Written Action: Adoption of Bylaws (Dec 22, 2026; it is the signature page of the bylaws, so the row links to the same file as the Bylaws row on Records, `documents/bylaws.pdf`). Dated Nov 19, 2026: Written Action of the Sole Incorporator; Unanimous Written Action: Election of Officers; Unanimous Written Action: Authorization of Bank Account. **The Minutes of the Introductory Meeting of the Initial Directors (Nov 19, 2026) were taken off the site on Dec 17, 2026 at Dylan's direction, with their file;** the signed original is kept privately. Minutes of later meetings are published as usual.
 
 #### Tax Documents
 One row per filing with the IRS or the State of Minnesota, and the IRS's answer, oldest first, with the date filed or issued. Published: Form 1023-EZ (filed Nov 19, 2026), the Minnesota Charitable Organization Exemption Form (filed Nov 21, 2026) and the IRS Determination Letter (issued Dec 8, 2026; added Dec 22, 2026, at `documents/tax/2026-12-08-irs-determination-letter.pdf`). Placeholder: Annual Tax Returns. The Minnesota form is not a tax filing; it is here because this is the one page for government filings, and the note under the list says so. A note for each document, in list order; the note on the letter gives its terms. Link each year's Form 990-N confirmation here once filed.
@@ -201,7 +201,7 @@ One row per filing with the IRS or the State of Minnesota, and the IRS's answer,
 
 - **Read every document for private details before publishing it.** Publish only a redacted copy; the original is never committed.
 - **Only signed documents are published as executed.** Check the signature lines yourself. A file can be called "signed" and not be.
-- **File names:** lowercase, hyphenated, `YYYY-MM-DD-short-title.pdf`, in `documents/board-actions/`, `documents/tax/` or `documents/volunteer/`. Receipts and statements have their own naming (section 5).
+- **File names:** lowercase, hyphenated, `YYYY-MM-DD-short-title.pdf`, in `documents/board-actions/`, `documents/tax/` or `documents/volunteer/`. Receipts and statements have their own naming (section 5). The two governing documents are the exception and sit undated in `documents/`: `articles-of-incorporation.pdf` and `bylaws.pdf`. If the bylaws are ever amended, publish the signed amendment under `documents/board-actions/` and replace `bylaws.pdf` with the restated text only once it is signed.
 - **A filing is published as one file showing what was actually sent,** in the order sent (for the Minnesota form: the cover email, the signed form with its signing record, and the financial statement).
 
 ### What to remove
@@ -227,7 +227,7 @@ The scripts that do this are in `tools/mac/` and **run only on macOS** (they use
 
 ### Already published, with what was removed
 - **Form 1023-EZ:** the three directors' home street addresses and the contact phone and fax numbers.
-- **The three written actions and the Minnesota form:** all email addresses on the signing records; on the Minnesota filing also Dylan's firm email and signature phone number.
+- **The three written actions, the bylaws (Dec 22, 2026; page 10, the Adobe audit report, nine addresses) and the Minnesota form:** all email addresses on the signing records; on the Minnesota filing also Dylan's firm email and signature phone number.
 - **Opening receipts and the donated-goods invoice:** the payer's name, address, phone and email.
 - **Receipts for the gifts of goods of Nov 24 and Dec 3, 2026 (G2026-005 to -018):** taken off the site on Dec 17, 2026 at Dylan's direction, with their files. The originals are kept in `Books/`.
 - **Cloudflare invoice of Nov 28, 2026 (receipt 2026-010):** the name, home address and email address under "Bill to" on page 1. Cloudflare's own address and email addresses stay.
@@ -551,7 +551,7 @@ python3 tools/zeffy.py enter <fingerprint> "<label>"       enter a waiting onlin
 - **The sign-up's footer** (`tools/signup/src/pages.js`) was changed on Dec 22, 2026 to "A Minnesota nonprofit corporation and 501(c)(3) public charity" with the rest of the site, but a push does not deploy the sign-up. It shows the old line until the next deploy (section 10, "Later deploys"). Nothing else in the sign-up changed.
 - **The donor record after Nov 21, 2026.** `ledger.py support` (the public support test) and the donor opt-in check still read `Books/donors.csv`, which is no longer updated. When the test or the $250 acknowledgment letters are next needed, take the donors from Zeffy, and rework `support` to do the same.
 - **The November bank statement,** to close the first month.
-- **Bylaws and the conflict-of-interest policy:** drafted, not adopted. On Dec 11, 2026 Amara Miller replied that the draft bylaws need no changes and agreed to a board meeting in early January; JM has not yet replied on them. When adopted and signed, publish them (the Records page names the bylaws in its "Still to come" line; add a row under Governance) and list the adopting action on the Board Actions page.
+- **Conflict-of-interest disclosures (bylaws Section 7.1):** each director and officer is to disclose possible conflicts on taking office and at each annual meeting, recorded by the secretary in the minutes. None has been recorded yet; the first board meeting after adoption (planned for early January 2027) is the natural place. The bylaws themselves were adopted Dec 22, 2026 and are published (section 1, Governance).
 - **Minnesota sales tax exemption:** Form ST16 mailed Dec 22, 2026; waiting on the Department of Revenue (up to 60 days). **Insurance quotes:** not started.
 - **An acknowledgment letter** to the director who gave, covering the formation gifts, the cheque, the online gift and the goods, signed by the president.
 - **The Distribution Log form** has been filled and checked on a Mac only. Dylan was asked to try it in Adobe Reader and on a phone.
@@ -563,7 +563,7 @@ python3 tools/zeffy.py enter <fingerprint> "<label>"       enter a waiting onlin
   - *Stock:* the boxes arrived and were entered on Dec 16, 2026, the day Dylan said they had come (S2026-011 to -014, ref 2026-019), and packed the same day into **50 Winter Care Kits** (S2026-015 to -019; Dylan asked for 50 kits in the inventory, and the packing date is taken as the arrival date). 50 emergency blankets are left over, loose, for the next batch.
 
 ### Not on the site yet, to add when the thing exists
-Named in the "Still to come" lines (section 3): impact updates; newsletters; an orientation video for new volunteers; what a volunteer day looks like; quarterly financial reports; bylaws; guiding principles; organization policies. Also: Annual Tax Returns (a "Coming" row on Tax Documents) and the list of goods we need on the Support page ("Give goods" under Other Ways to Help). An optional `/about/` page with a longer statement of the tenets was once planned; do not build it unless asked.
+Named in the "Still to come" lines (section 3): impact updates; newsletters; an orientation video for new volunteers; what a volunteer day looks like; quarterly financial reports; guiding principles; organization policies. Also: Annual Tax Returns (a "Coming" row on Tax Documents) and the list of goods we need on the Support page ("Give goods" under Other Ways to Help). An optional `/about/` page with a longer statement of the tenets was once planned; do not build it unless asked.
 
 ### Small things a new session might trip on
 - The tagline is a trial and may change.
