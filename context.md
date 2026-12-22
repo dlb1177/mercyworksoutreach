@@ -25,7 +25,7 @@ Read this before making any change to this repo. It is written so that a session
 
 **First commands** (all from the repo root; Python 3 standard library only, nothing to install):
 ```
-python3 -m unittest tools/test_ledger.py tools/test_zeffy.py    30 tests, should all pass
+python3 -m unittest tools/test_ledger.py tools/test_zeffy.py    31 tests, should all pass
 python3 tools/ledger.py check                                    should print "check passed"
 python3 tools/ledger.py summary                                  the books at a glance
 node --test tools/signup/test/signup.test.mjs                    26 tests of the volunteer sign-up (needs Node 22.5 or later)
@@ -462,7 +462,7 @@ python3 tools/zeffy.py enter <fingerprint> "<label>"       enter a waiting onlin
 - **It never enters a gift twice.** `financials/zeffy-log.csv` has one line per Zeffy payment it has seen. If the ledger has Zeffy rows the log does not know about, the sync stops and enters nothing.
 - The public row says only "Donor" (the giver is a director) or "Individual donor", with the date and amount.
 - **Payments Dylan entered into Zeffy by hand** (cheque, cash, in kind) never pass through Zeffy. They are **not** entered from the feed; they reach the books from the deposit slip or receipt. The sync ties each to an existing ledger row when the amount and date make it unambiguous, and tries again at every run, so one that is waiting is tied by itself once its row exists. `match` ties one by hand.
-- **A gift in kind is tied to the Donated Goods log, not the ledger** (Dec 10, 2026). Goods are never in the general ledger, so a payment recorded in Zeffy as in kind is tied to the Donated Goods lines of one gift (same day and document) when their values add up to the payment and the dates are within five days. The log's `ledger_ids` then holds those lines' ids (`G2026-001 ...`). Until the lines exist it is listed as waiting, and it is tied by itself at the next run once they do. `match` also takes Donated Goods ids.
+- **A gift in kind is tied to the Donated Goods log, not the ledger** (Dec 10, 2026). Goods are never in the general ledger, so a payment recorded in Zeffy as in kind is tied to the Donated Goods lines of one gift (same day and document) when their values add up to the payment and the dates are within five days. Outreach supplies have no published document, so since Dec 22, 2026 all of one day's lines without a document count as one gift. If two such gifts share a day, both wait until a person ties one with `match`; the next run then ties the other. The log's `ledger_ids` then holds those lines' ids (`G2026-001 ...`). Until the lines exist it is listed as waiting, and it is tied by itself at the next run once they do. `match` also takes Donated Goods ids.
 - **Left for a person, reported once with "ATTENTION" and then listed by `status`:** refunds, failed and disputed payments, a gift from an organization (it needs a public label: `enter`), and a gift dated in a closed month. A payment still processing is not entered or logged until it succeeds.
 - Zeffy charges the organization no fees, so a payout equals the sum of the gifts in it.
 - A refund or dispute on a payment more than 90 days old is outside the daily run's window. Run a sync over a longer period by hand if one is suspected.
@@ -478,7 +478,7 @@ python3 tools/zeffy.py enter <fingerprint> "<label>"       enter a waiting onlin
 ### Where Zeffy stands (Dec 1, 2026)
 - **Two campaigns,** both on the Support page: "Help Launch Mercy Works Outreach" (goal $2,500) and "Give 1,000 Winter Care Kits" (goal $5,850; renamed Nov 23 from "Give 1,000 Winter Comfort Packages", and its link still ends in `give-1000-winter-comfort-packages`; do not change the link, a printed flyer's QR code points to it).
 - **Two online gifts** ($250.00 Nov 20 and $30.00 Nov 21) are entered, and both were **paid out on Nov 30** in one $280.00 deposit. The daily run of Nov 30 recorded the payout date by itself and entered nothing, as it should; checked by hand Dec 1, so step 2 above has now worked with a real payout. Zeffy pays out weekly.
-- The sync has pushed a real gift by itself (the $30.00, entered Nov 22 as 2026-009). Until Dec 10, 2026 its runs repeated an ATTENTION line for each gift in kind Dylan recorded in Zeffy by hand ($585.00, $106.70, $98.05), because the sync could only tie a payment to the general ledger. On Dec 10 the sync was taught to tie a gift in kind to its Donated Goods lines, and those three were tied (G2026-001 to -004, -005 to -011, -012 to -018). Nothing is waiting now.
+- The sync has pushed a real gift by itself (the $30.00, entered Nov 22 as 2026-009). Until Dec 10, 2026 its runs repeated an ATTENTION line for each gift in kind Dylan recorded in Zeffy by hand ($585.00, $106.70, $98.05), because the sync could only tie a payment to the general ledger. On Dec 10 the sync was taught to tie a gift in kind to its Donated Goods lines, and those three were tied (G2026-001 to -004, -005 to -011, -012 to -018). On Dec 22 the run could not tie the $83.92 gift of Dec 18, because it treated each line without a document as its own gift (the documents had been taken down on Dec 17). The script was corrected the same day, at Dylan's request, and the gift was tied (G2026-019 to -027). Nothing is waiting now.
 
 ---
 

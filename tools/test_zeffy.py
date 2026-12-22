@@ -212,6 +212,29 @@ class ZeffyTests(unittest.TestCase):
         self.assertIn("Tied", "\n".join(zeffy.match(self.root, fp[:8], ["G2030-002"])))
         self.check()
 
+    def test_goods_without_a_document_are_one_gift_for_the_day(self):
+        with open(self.root / ledger.GOODS, "a", newline="") as f:      # outreach supplies: no document
+            f.write("G2030-002,2030-02-10,Outreach supplies,10,15.20,Price paid,Donor,\n")
+            f.write("G2030-003,2030-02-10,Outreach supplies,4,9.52,Price paid,Donor,\n")
+            f.write("G2030-004,2030-02-20,Outreach supplies,6,16.68,Price paid,Donor,\n")
+            f.write("G2030-005,2030-02-20,Outreach supplies,2,13.04,Price paid,Donor,\n")
+        by_hand = [payment("a", "2030-02-10", 24.72, type="manual", method="inKind"),      # the whole day's lines
+                   payment("b", "2030-02-20", 16.68, type="manual", method="inKind"),      # part of a day: two gifts
+                   payment("c", "2030-02-20", 13.04, type="manual", method="inKind")]
+        self.sync(by_hand)
+        tied = {e["amount"]: (e["ledger_ids"], e["waiting_on"]) for e in self.log()}
+        self.assertEqual(("G2030-002 G2030-003", ""), tied["24.72"])
+        self.assertEqual(("", "deposit"), tied["16.68"])
+        self.assertEqual(("", "deposit"), tied["13.04"])
+        self.check()
+
+        # once a person ties one of the day's gifts, the next run ties the rest
+        first = next(e for e in self.log() if e["amount"] == "16.68")
+        zeffy.match(self.root, first["fingerprint"][:8], ["G2030-004"])
+        self.sync(by_hand, today="2030-03-07")
+        tied = {e["amount"]: (e["ledger_ids"], e["waiting_on"]) for e in self.log()}
+        self.assertEqual(("G2030-005", ""), tied["13.04"])
+
     def test_match_ties_a_payment_to_several_rows(self):
         self.sync([payment("a", "2030-01-20", 55, type="manual", method="inKind")])
         fp = self.log()[0]["fingerprint"]

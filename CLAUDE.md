@@ -15,7 +15,7 @@ Dylan Brown, CPA, is the founder and treasurer. He is not a web developer. Expla
 Run from the repo root. Python 3 standard library only; nothing to install.
 
 ```
-python3 -m unittest tools/test_ledger.py tools/test_zeffy.py   all tests (30)
+python3 -m unittest tools/test_ledger.py tools/test_zeffy.py   all tests (31)
 python3 tools/ledger.py check      check the books against all 13 rules; writes nothing
 python3 tools/ledger.py build      check, then rewrite the pages under financials/ and inventory/
 python3 tools/ledger.py summary    the books at a glance

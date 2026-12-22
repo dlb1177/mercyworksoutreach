@@ -37,7 +37,8 @@ usual way, from the deposit slip or the receipt. sync ties each one to its ledge
 row when the amount and date make that unambiguous, and says so if it cannot.
 A gift of goods is not in the general ledger at all: it is in the Donated Goods
 log (financials/donated-goods.csv). sync ties a payment recorded in Zeffy as "in
-kind" to the Donated Goods lines of one gift (same document, same day) when their
+kind" to the Donated Goods lines of one gift (same document, same day; outreach
+supplies have no document, so all of one day's count as one gift) when their
 values add up to the payment and the dates are within five days. The log then
 carries those lines' ids (G2026-001 ...) where a ledger id would be.
 
@@ -203,8 +204,13 @@ def ledger_rows(root):
         return list(csv.DictReader(f))
 
 
-def goods_gifts(root):
-    """The Donated Goods log as gifts: the lines that share a day and a document, with their total."""
+def goods_gifts(root, matched=()):
+    """The Donated Goods log as gifts: the lines that share a day and a document, with their total.
+
+    Outreach supplies have no published document, so those of one day count as one
+    gift. Any of them already tied to a payment (in matched) are left out, so that a
+    second gift of the same day can still be found once the first is tied.
+    """
     path = Path(root) / ledger.GOODS
     if not path.is_file():
         return []
@@ -215,7 +221,9 @@ def goods_gifts(root):
                 day, value = date.fromisoformat(r["date"]), Decimal(r["estimated_value"])
             except (ValueError, ArithmeticError):
                 continue                       # ledger.py check reports a bad line; it is simply not matched here
-            g = gifts.setdefault((r["date"], r["document"] or r["id"]), {"day": day, "ids": [], "total": ZERO})
+            if not r["document"] and r["id"] in matched:
+                continue
+            g = gifts.setdefault((r["date"], r["document"]), {"day": day, "ids": [], "total": ZERO})
             g["ids"].append(r["id"])
             g["total"] += value
     return list(gifts.values())
@@ -226,7 +234,7 @@ def goods_for(root, e, matched):
     if e["method"].lower() != "inkind":
         return []
     day = date.fromisoformat(e["date"])
-    fits = [g for g in goods_gifts(root)
+    fits = [g for g in goods_gifts(root, matched)
             if str(g["total"]) == e["amount"] and abs((g["day"] - day).days) <= 5 and not matched & set(g["ids"])]
     return fits[0]["ids"] if len(fits) == 1 else []
 
