@@ -45,7 +45,7 @@ ${body}
 
   <footer class="site-footer">
     <p class="org">Mercy Works Outreach</p>
-    <p>A Minnesota nonprofit corporation &middot; EIN 43-3046884</p>
+    <p>A Minnesota nonprofit corporation and <span class="nowrap">501(c)(3) public charity</span> &middot; EIN 43-3046884</p>
     <p>323 Washington Ave N, Ste 200, Minneapolis, MN 55401</p>
     <p class="contact"><a href="${site}/contact/">Contact</a></p>
     <p>&copy; ${year} Mercy Works Outreach</p>

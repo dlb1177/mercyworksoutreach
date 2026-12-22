@@ -202,7 +202,7 @@ h2::before {
   text-wrap: balance;
 }
 
-/* The "new and still forming" notice */
+/* A notice panel (the sign-up uses it; the Records page had one until Dec 22, 2026) */
 
 .notice {
   display: flex;
@@ -949,6 +949,7 @@ button.button { border: 0; font: inherit; font-weight: 600; cursor: pointer; }
   text-align: center;
 }
 .site-footer p { margin: 0 0 3px; }
+.site-footer .nowrap { white-space: nowrap; }
 /* Contact is in the footer of every page, not in the menu */
 .site-footer .contact { margin: 9px 0 9px; font-weight: 600; }
 .site-footer .org {

@@ -39,7 +39,7 @@ GitHub is the working copy of the site (his decision, Nov 23, 2026). Private rec
 
 **Scheduled tasks** in his Claude account (managed at claude.ai, not visible from a local session):
 - **"Mercy Works: daily Zeffy sync"**, 3:56 PM Central every day, in the cloud. It enters new online gifts and pushes to `main` by itself (section 6). Running.
-- **"Mercy Works: IRS 1023-EZ watch"**, 4:47 PM Central, reads the IRS Tax Exempt Organization Search and the IRS processing-date page and reports only when something changes. **Paused** (turned off Nov 24, 2026, after its first run; the organization was not on the IRS search then). It keeps the last IRS date it saw in its own name.
+- **"Mercy Works: IRS 1023-EZ watch"**, 4:47 PM Central, reads the IRS Tax Exempt Organization Search and the IRS processing-date page and reports only when something changes. **Paused** (turned off Nov 24, 2026, after its first run; the organization was not on the IRS search then). **No longer needed:** the determination letter arrived Dec 22, 2026, so it can be deleted.
 
 **After every change:** update this file if a fact, rule or status changed; commit with a short, clear message; push to `main`. GitHub Pages deploys by itself (section 7).
 
@@ -66,7 +66,7 @@ Volunteers attend 7:00 a.m. Mass with the Missionaries of Charity at their conve
 - **Money safeguards**, adopted as board policy in the written action authorizing the bank account (Nov 19, 2026): any payment over $500 needs both signers; no one approves a payment to themselves, a relative or their own business; the president reviews and initials the bank statement each month; any director may see the records.
 - **Bylaws and a conflict-of-interest policy are drafted but not yet adopted.**
 
-### Formation status (as of Nov 21, 2026)
+### Formation status (as of Dec 22, 2026)
 | # | Step | Status |
 |---|------|--------|
 | 1 | Choose a name | ✅ Done |
@@ -76,14 +76,14 @@ Volunteers attend 7:00 a.m. Mass with the Missionaries of Charity at their conve
 | 5 | Incorporator's written action electing the board | ✅ Signed by the incorporator and all three directors Nov 19, 2026; published |
 | 6 | Organize the board: adopt bylaws and a conflict-of-interest policy, elect officers, approve a bank account | ⏳ An introductory meeting was held Nov 19, 2026 (no votes); officers were elected and the bank account authorized by written actions the same day. **Still to do: adopt the bylaws and the conflict-of-interest policy** |
 | 7 | Open a bank account | ✅ Opened at Sunrise Banks Nov 20, 2026, with a $100.00 deposit |
-| 8 | Apply for 501(c)(3) recognition on IRS Form 1023-EZ ($275) | ✅ Filed Nov 19, 2026. ⏳ **Waiting for the IRS determination letter** |
+| 8 | Apply for 501(c)(3) recognition on IRS Form 1023-EZ ($275) | ✅ Filed Nov 19, 2026. ✅ **Approved:** IRS determination letter (Letter 947) dated Dec 8, 2026, received Dec 22, 2026: exempt under 501(c)(3) effective Nov 18, 2026; public charity under 170(b)(1)(A)(vi); contributions deductible; Form 990-series filing required; no addendum. Published on Tax Documents |
 | 9 | Minnesota Attorney General, and Minnesota sales tax exemption | Attorney General: ✅ the Charitable Organization Exemption Form (used in place of registration while yearly contributions stay under $25,000) was emailed Nov 21, 2026 with a financial statement. The organization must tell the Attorney General if it stops qualifying. **Sales tax exemption: not yet applied for** |
 | 10 | Get insurance quotes | ⏳ Not yet |
 
 Update this table whenever a step is completed.
 
 ### The tax-status rule
-Until this file says the IRS determination letter has arrived, the site must **not** say the organization is a 501(c)(3), tax-exempt, or that gifts are tax-deductible. "Incorporated" and "Minnesota nonprofit corporation" are accurate. The Minnesota "exemption" form is about charity registration, not taxes; never let that word be read as tax-exempt status.
+**The IRS determination letter has arrived** (dated Dec 8, 2026; Dylan gave it on Dec 22, 2026). The site may now say that Mercy Works Outreach is a 501(c)(3) public charity, exempt from federal income tax, and that gifts are tax-deductible "to the extent the law allows". Say only what the letter says: exempt under section 501(c)(3), **effective November 18, 2026** (the day of incorporation, so every gift in the books is covered), a public charity under section 170(b)(1)(A)(vi), contributions deductible under section 170. Never call it a private foundation, never say a gift made before Nov 18, 2026 is deductible, and never promise a donor a particular tax result. "Incorporated" and "Minnesota nonprofit corporation" stay accurate. The Minnesota "exemption" form is about charity registration, not taxes; never let that word be read as tax-exempt status.
 
 ---
 
@@ -139,7 +139,7 @@ In priority order, most important first. The site lists them in this order. The 
 /tools/                     ledger.py, zeffy.py, their tests and fixtures, mac/ (helper scripts), and signup/ (section 10)
 ```
 The volunteer sign-up itself is not a file in this list: it is served at `volunteer.mercyworksoutreach.org` by the program in `tools/signup/` once that is deployed (section 10).
-**To add a page:** copy an existing one of the same kind (for a list page, `tax-documents/index.html`) and keep its `<head>`, masthead and footer exactly. Every page has the same masthead (logo, tagline, menu) and the same full-width Mist footer with the name, "A Minnesota nonprofit corporation · EIN 43-3046884", the address, a link to the Contact page and the copyright line. The menu and footer are written in four places that must be kept the same: the hand-written pages, `tools/ledger.py` (`HEAD` and `FOOT`), `tools/signup/make-waiver.mjs`, and `tools/signup/src/pages.js` (the sign-up, which then has to be deployed).
+**To add a page:** copy an existing one of the same kind (for a list page, `tax-documents/index.html`) and keep its `<head>`, masthead and footer exactly. Every page has the same masthead (logo, tagline, menu) and the same full-width Mist footer with the name, "A Minnesota nonprofit corporation and 501(c)(3) public charity · EIN 43-3046884" (since Dec 22, 2026; "501(c)(3) public charity" is in a `nowrap` span so it never breaks inside on a phone), the address, a link to the Contact page and the copyright line. The menu and footer are written in four places that must be kept the same: the hand-written pages, `tools/ledger.py` (`HEAD` and `FOOT`), `tools/signup/make-waiver.mjs`, and `tools/signup/src/pages.js` (the sign-up, which then has to be deployed).
 
 **Menu on every page:** Home, Volunteer, Records, Support. "Support" is a solid blue pill to set it apart. The current page's item has `aria-current="page"`; on pages opened from Records the Records item has `aria-current="true"`, and on the waiver page and every page of the sign-up the Volunteer item has it (both kinds are underlined). **Contact is not in the menu: it is a link in the footer of every page.**
 
@@ -165,7 +165,7 @@ Added Nov 28, 2026. A short, deliberately general paragraph ("Volunteers go out 
 Until Nov 28, 2026 the sign-up and schedule links went to a legacy SignUpGenius page that predated the organization, with a note saying its volunteers were not affiliated. Dylan asked for both to be taken off the site that day. **Do not link to SignUpGenius again.**
 
 #### Records
-The old Info page without its volunteer and impact sections (Nov 28, 2026). A visible heading and one sentence ("The books and the governing documents of Mercy Works Outreach, open to anyone."), the "New and still forming" notice (an inline SVG warning triangle in Mercy Blue, not an emoji), then two sections:
+The old Info page without its volunteer and impact sections (Nov 28, 2026). A visible heading and one sentence ("The books and the governing documents of Mercy Works Outreach, open to anyone."), then two sections. (A "New and still forming" notice, an inline SVG warning triangle in Mercy Blue, sat under the sentence until Dec 22, 2026; Dylan had it removed because the organization now has a good amount of data and history. Do not add it back.)
 1. **Finance:** Financial Ledger, Inventory, Tax Documents.
 2. **Governance** (called "Documents" until Nov 20, 2026): Articles of Incorporation, Current Board Leadership, Board Actions and Meeting Minutes. Names only, no descriptions.
 Then one line, "Still to come": impact updates and newsletters, quarterly financial reports, the bylaws, guiding principles and organization policies. The Impact section will come back as its own section when there is a first update to show.
@@ -184,7 +184,7 @@ Rebuilt on Nov 23, 2026. Dylan asked for the page to show Zeffy's embedded versi
   - **Plain frames, no script.** Do not paste Zeffy's own embed code: it adds a script from zeffy.com to our page, which the no-JavaScript rule does not allow. Without it a form cannot resize itself, so each is a fixed 640 px tall (`.give-frame`) and scrolls inside; the progress bar is 120 px (`.campaign-meter`), the height Zeffy's code uses. All four frames have `loading="lazy"`.
   - **When a campaign is added, renamed, closed or replaced in Zeffy, change its card.** The session cannot open zeffy.com pages in a browser (a bot check stops it), so it reads campaigns through the Zeffy connector: titles, descriptions, goals, banner addresses and share links.
 - **A button to the organization's page on Zeffy** (`https://www.zeffy.com/en-US/organizations/mercy-works-outreach`), in a new tab, with a line saying both campaigns are there, and a note that the progress bars and forms are Zeffy's and load from zeffy.com.
-- **Two columns under that:** "Before You Give" (Zeffy may suggest a tip; tax status; every gift is in the public ledger by date and amount and a donor is named only if they ask; questions to the info@ address) and "Other Ways to Help" (volunteer, share, pray, in the words of his campaign description, and give goods, whose list is still to come). The Volunteer line links to the sign-up at `volunteer.mercyworksoutreach.org` (Dylan asked, Nov 28, 2026; it said to write to the info@ address before). It used to say "outreach night"; the outreaches on the schedule are mornings, so it now says "Join us on an outreach." There was a "For Our Donors" placeholder for a video here; Dylan said on Nov 23, 2026 that no video is planned for this page, and it was removed. Do not add it back. **The tax note follows the tax-status rule. Change it only when the determination letter arrives.**
+- **Two columns under that:** "Before You Give" (Zeffy may suggest a tip; tax status; every gift is in the public ledger by date and amount and a donor is named only if they ask; questions to the info@ address) and "Other Ways to Help" (volunteer, share, pray, in the words of his campaign description, and give goods, whose list is still to come). The Volunteer line links to the sign-up at `volunteer.mercyworksoutreach.org` (Dylan asked, Nov 28, 2026; it said to write to the info@ address before). It used to say "outreach night"; the outreaches on the schedule are mornings, so it now says "Join us on an outreach." There was a "For Our Donors" placeholder for a video here; Dylan said on Nov 23, 2026 that no video is planned for this page, and it was removed. Do not add it back. **The tax note follows the tax-status rule.** Until Dec 22, 2026 it said the IRS had not yet decided; since then it is headed "Your gift is tax-deductible" and says the IRS recognized the organization as a 501(c)(3) public charity effective Nov 18, 2026 (so every gift received is covered), deductible to the extent the law allows, with the EIN and a link to the letter on Tax Documents.
 
 #### Current Board Leadership
 Kept very basic: one sentence, then one list of the directors with no separate officers section. Each name is in the heading face (EB Garamond Medium, Deep Blue) with a title under it in the tagline's face (EB Garamond Regular, Slate): the officer's role, or "Director". Names and roles only.
@@ -193,7 +193,7 @@ Kept very basic: one sentence, then one list of the directors with no separate o
 One row per written action or set of minutes, in date order with the **newest first** (Dylan asked, Nov 23, 2026; it was oldest first before; documents of the same date are listed with the later one first), each with the date of the meeting or the date the action took effect. Only signed documents are published. A document that is out for signature is listed by name without a link, marked "Pending signatures". Published, all dated Nov 19, 2026: Written Action of the Sole Incorporator; Unanimous Written Action: Election of Officers; Unanimous Written Action: Authorization of Bank Account. **The Minutes of the Introductory Meeting of the Initial Directors (Nov 19, 2026) were taken off the site on Dec 17, 2026 at Dylan's direction, with their file;** the signed original is kept privately. Minutes of later meetings are published as usual.
 
 #### Tax Documents
-One row per filing with the IRS or the State of Minnesota, oldest first, with the date filed. Published: Form 1023-EZ (filed Nov 19, 2026) and the Minnesota Charitable Organization Exemption Form (filed Nov 21, 2026). Placeholder: Annual Tax Returns. The Minnesota form is not a tax filing; it is here because this is the one page for government filings, and the note under the list says so. The notes also say the 1023-EZ has not been decided. When the determination letter arrives: publish it here, update that note, the formation table and the tax-status rule. Link each year's Form 990-N confirmation here once filed.
+One row per filing with the IRS or the State of Minnesota, and the IRS's answer, oldest first, with the date filed or issued. Published: Form 1023-EZ (filed Nov 19, 2026), the Minnesota Charitable Organization Exemption Form (filed Nov 21, 2026) and the IRS Determination Letter (issued Dec 8, 2026; added Dec 22, 2026, at `documents/tax/2026-12-08-irs-determination-letter.pdf`). Placeholder: Annual Tax Returns. The Minnesota form is not a tax filing; it is here because this is the one page for government filings, and the note under the list says so. A note for each document, in list order; the note on the letter gives its terms. Link each year's Form 990-N confirmation here once filed.
 
 ---
 
@@ -232,6 +232,7 @@ The scripts that do this are in `tools/mac/` and **run only on macOS** (they use
 - **Receipts for the gifts of goods of Nov 24 and Dec 3, 2026 (G2026-005 to -018):** taken off the site on Dec 17, 2026 at Dylan's direction, with their files. The originals are kept in `Books/`.
 - **Cloudflare invoice of Nov 28, 2026 (receipt 2026-010):** the name, home address and email address under "Bill to" on page 1. Cloudflare's own address and email addresses stay.
 - The IRS EIN letter is **not** published (removed at Dylan's request); the EIN is in the footer instead.
+- **IRS determination letter (Letter 947, Dec 8, 2026):** nothing removed. It shows the organization's office address "c/o" a director by name, which the table above keeps, and the IRS's own contact. The Xerox scan was rendered to a black-and-white image at 200 dpi and written as a fresh one-page PDF, so the scanner's metadata did not come along.
 
 ---
 
@@ -495,7 +496,7 @@ python3 tools/zeffy.py enter <fingerprint> "<label>"       enter a waiting onlin
 
 ## 8. Never do
 
-1. **Never claim 501(c)(3) status, tax-exempt status or tax-deductibility** until this file says the determination letter has arrived.
+1. **Never overstate the tax status.** The determination letter arrived Dec 22, 2026 (section 1, "The tax-status rule"): say only what it says, and never promise a donor a particular tax result.
 2. **Never commit or publish private data:** originals of redacted documents; bank account or routing numbers; donor names without consent; home addresses, personal emails or phone numbers; anything identifying the people served, including names, photos and exact locations.
 3. **Never commit anything from `Books/`, `Document_Inbox/` or `Formation_Docs/`,** and never remove them from `.gitignore`.
 4. **Never name a director or officer in the financial files or pages.** Use "Donor" or "Director".
@@ -530,7 +531,7 @@ python3 tools/zeffy.py enter <fingerprint> "<label>"       enter a waiting onlin
   - *An emergency contact is asked for but not required.* The waiver draft's administrative note says to collect it.
   - *The internet address a volunteer signed up from is kept* with the record of their acceptance, as evidence of the electronic signature. The form says so.
   - *How long to keep the records.* Nothing is ever deleted today. Ask the attorney and the insurer.
-- **The words on the Zeffy form differ from the site.** The campaign description in Zeffy says "ministry in Minneapolis" (the site says rooted in the Catholic faith, in the Twin Cities), lists food last (the site lists it first), says the only other costs are "the minimum administrative fees the law requires" (the site, after JM's question, says the essentials such as fees, insurance and the website), and says gifts made now "would be deductible" if the IRS approves (the site says only that it cannot say). It can only be edited in the Zeffy dashboard. He was told Nov 21, 2026.
+- **The words on the Zeffy form differ from the site.** The campaign description in Zeffy says "ministry in Minneapolis" (the site says rooted in the Catholic faith, in the Twin Cities), lists food last (the site lists it first), says the only other costs are "the minimum administrative fees the law requires" (the site, after JM's question, says the essentials such as fees, insurance and the website), and says gifts made now "would be deductible" if the IRS approves. It can only be edited in the Zeffy dashboard. He was told Nov 21, 2026. **Since the IRS approved on Dec 8, 2026, that last sentence is out of date** and should say gifts are tax-deductible; it is being handled outside the repo.
 - **The financial statement sent to the Attorney General** ran through Nov 20, 2026 and shows contributions of $1,080.90. The ledger now also shows a $250.00 online gift dated the evening of Nov 20, which was not in it. It does not affect the exemption. He was told and has not replied.
 - **A director's name is in the repo's public git history.** The first version of the ledger, live for about half an hour on Nov 20, 2026, named the donor on the opening rows. Removing it means rewriting history; he was told and has not asked for it.
 - **Tenet 1 on the site** no longer mentions fear or safety, though its title is "Fearless without being careless". JM deleted the sentence; Dylan was asked whether that was intended and has not said.
@@ -545,7 +546,7 @@ python3 tools/zeffy.py enter <fingerprint> "<label>"       enter a waiting onlin
 - **Inventory ideas he heard but did not choose:** a "loaded minus returned" tally per outreach; a monthly stock count shown like the monthly bank check; driving the Support page's "items we need" list from target stock levels.
 
 ### Waiting on something
-- **IRS determination letter** for the 1023-EZ filed Nov 19, 2026.
+- **The sign-up's footer** (`tools/signup/src/pages.js`) was changed on Dec 22, 2026 to "A Minnesota nonprofit corporation and 501(c)(3) public charity" with the rest of the site, but a push does not deploy the sign-up. It shows the old line until the next deploy (section 10, "Later deploys"). Nothing else in the sign-up changed.
 - **The donor record after Nov 21, 2026.** `ledger.py support` (the public support test) and the donor opt-in check still read `Books/donors.csv`, which is no longer updated. When the test or the $250 acknowledgment letters are next needed, take the donors from Zeffy, and rework `support` to do the same.
 - **The November bank statement,** to close the first month.
 - **Bylaws and the conflict-of-interest policy:** drafted, not adopted. On Dec 11, 2026 Amara Miller replied that the draft bylaws need no changes and agreed to a board meeting in early January; JM has not yet replied on them. When adopted and signed, publish them (the Records page names the bylaws in its "Still to come" line; add a row under Governance) and list the adopting action on the Board Actions page.

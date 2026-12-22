@@ -46,7 +46,7 @@ The PDF redaction scripts in `tools/mac/` need macOS. Elsewhere, use another too
 - The volunteer sign-up follows the same rule in the browser: its program runs at Cloudflare and sends plain HTML, with no script, no cookie for the public and nothing from a third party. `volunteer/waiver/index.html` is written by `tools/signup/make-waiver.mjs`; never edit it by hand, and never change the waiver's words without a new version.
 - **Never write a volunteer's name, email address or phone number to any file in the repo.** Tests and previews use made-up people.
 - Keep the Berkshire Hathaway–style look: simple, text-first, no frills. Use the brand colors and the self-hosted fonts in `/fonts`. Never load Google Fonts.
-- **Never claim 501(c)(3) status, tax-exempt status or tax-deductibility** until `context.md` says the IRS determination letter has arrived.
+- **Tax status: say only what the IRS letter says.** The determination letter arrived Dec 22, 2026: a 501(c)(3) public charity, effective November 18, 2026, gifts deductible to the extent the law allows (`context.md` section 1, "The tax-status rule"). Never promise a donor a particular tax result.
 - **Never write a donor's name, email address or home address to any file.** Donor details live in Zeffy only.
 - **Never commit or publish private data:** originals of redacted documents, bank account numbers, donor names without consent, home addresses, personal emails or phone numbers, or anything identifying the people served.
 - **Never name a director or officer in the financial files or pages.** Use "Donor" or "Director".
